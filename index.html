@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha Parte</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Minha Parte">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<style>
+/* VOICE: premium e calmo, como Apple Card + Carteira.
+   IDEA: sua parte vira um cartão grafite; a conta é um papel de verdade embaixo dele.
+   PICTURE: o cartão com o valor gigante e a barra de divisão da mesa.
+   COLOUR and TYPE: cinzas de sistema, cartão grafite, cor só nos avatares; SF Rounded nos números.
+   LAYOUT: cartão → pessoas → nota → quem paga quanto → ajustes → barra de vidro flutuante. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000);--paper:light-dark(#fff,#1c1c1e);--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.24));
+--ink:light-dark(#000,#fff);--sec:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));--sep:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.6));
+--tint:light-dark(#007aff,#0a84ff);--green:light-dark(#248a3d,#30d158);--sw:light-dark(#34c759,#30d158);--orange:light-dark(#c93400,#ff9f0a);--red:light-dark(#ff3b30,#ff453a);
+--glass:light-dark(rgba(255,255,255,.62),rgba(40,40,44,.55));--glassline:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.14));
+--r:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;
+padding:env(safe-area-inset-top) 0 calc(120px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--tint);outline-offset:3px;border-radius:12px}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding-top:4px}
+h1{font:700 28px/1.1 var(--r);margin:0;letter-spacing:-.01em}
+.circ{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 0 0 .5px var(--glassline),0 2px 10px rgba(0,0,0,.06);color:var(--ink);flex:none}
+.circ.on{background:var(--tint);color:#fff}
+/* hero card */
+.card{position:relative;margin:12px 0 22px;border-radius:26px;padding:20px 22px 18px;color:#fff;overflow:hidden;aspect-ratio:1.586;min-height:220px;display:flex;flex-direction:column;
+background:linear-gradient(150deg,#3a3a3c 0%,#1c1c1e 55%,#2c2c2e 100%);box-shadow:0 24px 44px -20px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.12);isolation:isolate}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(110% 70% at 0% 0%,rgba(255,255,255,.16),transparent 55%),linear-gradient(115deg,transparent 40%,rgba(255,255,255,.06) 50%,transparent 60%)}
+.card::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px;font:600 15px var(--r);opacity:.95}
+.chip{font:600 12px var(--r);background:rgba(255,255,255,.18);border-radius:99px;padding:4px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.amt{margin-top:auto;font:700 clamp(46px,14vw,64px)/1 var(--r);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amt small{font-size:.42em;font-weight:600;opacity:.8;margin-right:4px;letter-spacing:0}
+.amt.by{font-size:clamp(30px,9vw,40px)}
+.brk{display:flex;gap:6px 14px;margin:8px 0 14px;font:500 13px var(--r);opacity:.88;flex-wrap:wrap}
+.brk b{font-weight:700;font-variant-numeric:tabular-nums}
+.split{display:flex;height:8px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.2);gap:2px}
+.split i{display:block;height:100%;transition:flex-grow .5s cubic-bezier(.2,.8,.2,1)}
+.split i.me{background:#fff}.split i.oth{background:rgba(255,255,255,.45)}.split i.un{background:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 3px,transparent 3px 6px)}
+.legend{display:flex;justify-content:space-between;gap:10px;font:500 12px var(--r);opacity:.8;margin-top:7px}
+.card.scan .amt,.card.scan .brk,.card.scan .split,.card.scan .legend{display:none}
+.scanbox{display:none;margin-top:auto}.card.scan .scanbox{display:block}
+.scanbox h2{font:700 26px/1.1 var(--r);margin:0 0 4px}
+.scanbox p{margin:0 0 14px;font-size:15px;opacity:.88}
+.sbtns{display:flex;gap:8px;flex-wrap:wrap}
+.sb{min-height:44px;border-radius:99px;padding:0 18px;font:600 15px var(--r);background:#fff;color:#111}
+.sb.g{background:rgba(255,255,255,.18);color:#fff;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35)}
+.busy .scanbox p::before{content:"";display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
+.busy .sbtns{display:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{font-size:14px;color:var(--orange);text-align:center;margin:-8px 0 16px}
+/* people rings */
+.ppl{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 8px;margin:0 -18px 4px;padding-inline:18px;scrollbar-width:none}
+.ppl::-webkit-scrollbar{display:none}
+.pp{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:62px;font:600 12px var(--r);color:var(--sec)}
+.pp .ring{position:relative;width:58px;height:58px;transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}
+.pp svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.pp:not(.on) svg{opacity:.55}
+.av{border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px var(--r);flex:none}
+.pp .av{position:absolute;inset:7px;font-size:18px}
+.pp.on{color:var(--ink)}.pp.on .ring{transform:scale(1.08)}
+.pp .nm{max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp .v{font-weight:500;font-variant-numeric:tabular-nums;color:var(--sec);font-size:11px;margin-top:-3px}
+.pp.add .av{background:var(--fill);color:var(--tint);font-size:26px;font-weight:400}
+.phint{font-size:13px;color:var(--sec);margin:0 0 16px 2px}
+/* receipt */
+.paper{background:var(--paper);border-radius:22px 22px 0 0;padding:18px 0 26px;position:relative;box-shadow:0 1px 0 var(--sep),0 10px 30px -12px rgba(0,0,0,.15);
+-webkit-mask:radial-gradient(circle 7px at 7px 100%,transparent 98%,#000) 0 0/14px 100% repeat-x;mask:radial-gradient(circle 7px at 7px 100%,transparent 98%,#000) 0 0/14px 100% repeat-x}
+.ph{text-align:center;padding:0 20px 14px;border-bottom:1.5px dashed var(--sep)}
+.ph b{display:block;font:700 19px var(--r)}
+.ph span{font-size:13px;color:var(--sec)}
+.it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:62px;padding:10px 16px 10px 20px;position:relative;cursor:pointer;user-select:none}
+.it+.it::before{content:"";position:absolute;top:0;left:56px;right:16px;border-top:.5px solid var(--sep)}
+.ck{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--sep);flex:none;display:grid;place-items:center;transition:background .2s,box-shadow .2s,transform .3s cubic-bezier(.2,.9,.3,1.6)}
+.ck svg{opacity:0;transform:scale(.4);transition:.2s}
+.it.on .ck{background:var(--ink);box-shadow:none;transform:scale(1.06)}.it.on .ck svg{opacity:1;transform:none}
+.it.part .ck{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.mid{flex:1;display:grid;gap:3px}
+.mid .s{font-size:13px;color:var(--sec)}
+.it.free .s{color:var(--orange)}
+.s.sus{color:light-dark(#a05a00,#ffd60a);font-weight:600}
+.band.sus{border:2px dashed #ffcc00}
+.bb .cf{color:#a05a00}
+.right{display:grid;justify-items:end;gap:5px}
+.pr{font:600 16px var(--r);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--sec);transition:color .2s}
+.it.on .pr,.it.part .pr{color:var(--ink)}
+.who{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 10px 0 6px;border-radius:99px;background:var(--fill);font:600 12px var(--r);color:var(--ink);white-space:nowrap}
+.who.empty{padding:0 11px;color:var(--tint)}
+.stack{display:flex;padding-left:6px}
+.stack i{width:20px;height:20px;border-radius:50%;margin-left:-6px;box-shadow:0 0 0 2px var(--paper);display:grid;place-items:center;font:700 10px var(--r);color:#fff;font-style:normal}
+.del{display:none;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;flex:none;place-items:center;font-weight:700;font-size:20px;line-height:1}
+.editing .ck{display:none}.editing .del{display:grid}.editing .who{display:none}
+.addrow{color:var(--tint);font-weight:500}
+.tots{margin:10px 20px 0;padding-top:12px;border-top:1.5px dashed var(--sep);display:grid;gap:6px;font-size:15px}
+.tots div{display:flex;justify-content:space-between;gap:10px}
+.tots span:last-child{font:600 15px var(--r);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tots .big{font:700 17px var(--r)}.tots .big span:last-child{font-size:17px;font-weight:700}
+.badge{display:inline-flex;align-items:center;gap:6px;margin:12px 20px 0;padding:6px 11px;border-radius:99px;font:600 13px var(--r)}
+.badge.ok{background:light-dark(rgba(52,199,89,.14),rgba(48,209,88,.18));color:var(--green)}
+.badge.bad{background:light-dark(rgba(255,149,0,.14),rgba(255,159,10,.18));color:var(--orange)}
+/* grouped boxes */
+.sec{margin:26px 0 8px;font:600 13px var(--r);color:var(--sec);padding-left:4px;display:flex;justify-content:space-between}
+.box{background:var(--paper);border-radius:18px;overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:8px 16px;position:relative;width:100%;text-align:left}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.row.col{flex-direction:column;align-items:stretch;gap:10px;padding:12px 16px}
+.row .lab{display:flex;justify-content:space-between;gap:10px}
+.prow{cursor:pointer}
+.prow .mid .s{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font:600 11px var(--r);padding:2px 7px;border-radius:6px;background:var(--fill);color:var(--sec)}
+.tag.ok{background:light-dark(rgba(52,199,89,.14),rgba(48,209,88,.18));color:var(--green)}
+.amtR{font:700 17px var(--r);font-variant-numeric:tabular-nums;white-space:nowrap}
+.amtR.paid{color:var(--green)}
+.chev{color:var(--sep);font-size:22px;line-height:1;margin-left:-4px}
+.seg{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--fill);border-radius:10px;padding:2px}
+.seg .th{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/5);border-radius:8px;background:light-dark(#fff,#636366);box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);transition:transform .3s cubic-bezier(.2,.9,.3,1.1)}
+.seg button{position:relative;min-height:34px;font:600 14px var(--r);font-variant-numeric:tabular-nums}
+.inl{width:130px;text-align:right;border:0;background:transparent;font:600 17px var(--r);color:var(--sec);min-height:40px;outline:none}
+.inl:focus{color:var(--ink)}
+.inl.wide{width:auto;flex:1;min-width:0}
+.sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:99px;background:var(--fill);position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 0 0 .5px rgba(0,0,0,.04);transition:transform .25s cubic-bezier(.2,.9,.3,1.2)}
+.sw:checked{background:var(--sw)}.sw:checked::after{transform:translateX(20px)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.chips::-webkit-scrollbar{display:none}
+.chp{flex:none;min-height:36px;padding:0 14px 0 5px;border-radius:99px;background:var(--fill);font:600 14px var(--r);display:inline-flex;align-items:center;gap:7px}
+.chp.nav{padding:0 14px}
+.chp.on{background:var(--ink);color:var(--bg)}
+.hint{font-size:13px;color:var(--sec);margin:8px 4px 0}
+/* liquid glass dock */
+.dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:6px;padding:6px;border-radius:99px;
+background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:inset 0 1px 0 var(--glassline),inset 0 0 0 .5px var(--glassline),0 10px 30px rgba(0,0,0,.18)}
+.db{min-width:92px;min-height:50px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:6px;font:600 14px var(--r);color:var(--ink);padding:0 14px}
+.db:active{background:var(--fill)}
+.db.cam{min-width:0;width:58px;height:58px;padding:0;color:var(--bg);background:var(--ink);box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
+/* sheet + toast */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:9;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:10;max-width:540px;margin:0 auto;border-radius:30px;padding:8px 16px 18px;max-height:86vh;overflow-y:auto;overscroll-behavior:contain;
+background:light-dark(rgba(242,242,247,.94),rgba(28,28,30,.92));-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 0 0 .5px var(--glassline),0 20px 50px rgba(0,0,0,.25);
+transform:translateY(120%);transition:transform .38s cubic-bezier(.2,.9,.25,1);visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--sep);margin:0 auto 6px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;margin-bottom:10px}
+.sh .t{text-align:center;flex:1}
+.sh b{font:700 17px var(--r);display:block}
+.sh small{font-size:13px;color:var(--sec)}
+.sh .circ{background:var(--fill);box-shadow:none}
+.fl{background:var(--paper);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.fld{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;position:relative}
+.fld+.fld::before,.sr+.sr::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.fld>span{width:64px;color:var(--sec);font-size:15px;flex:none}
+.fld input:not(.sw){flex:1;border:0;background:transparent;font-size:17px;min-height:50px;outline:none}
+.fld .lbl2{flex:1;color:var(--ink);width:auto;font-size:17px}
+.sr{display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 14px 6px 16px;position:relative;width:100%;text-align:left;cursor:pointer}
+.sr .ck{width:26px;height:26px}
+.sr.on .ck{background:var(--ink);box-shadow:none}.sr.on .ck svg{opacity:1;transform:none}
+.sr .val{font:600 15px var(--r);color:var(--sec);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sr.on .val{color:var(--ink)}
+.stp{display:inline-flex;align-items:center;background:var(--fill);border-radius:9px;flex:none}
+.stp button{width:34px;height:32px;font:500 20px/1 var(--r)}
+.stp span{min-width:20px;text-align:center;font:600 15px var(--r);font-variant-numeric:tabular-nums}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.bt{min-height:50px;border-radius:14px;font:600 16px var(--r);background:var(--paper);display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.bt.pri{background:var(--ink);color:var(--bg)}
+.bt.red{color:var(--red)}
+.bt.lnk{background:transparent;color:var(--tint);min-height:44px}
+.opt{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 16px;position:relative;width:100%;text-align:left;cursor:pointer}
+.opt+.opt::before{content:"";position:absolute;top:0;left:66px;right:0;border-top:.5px solid var(--sep)}
+.opt .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}
+.opt .mid b{font-weight:600}
+.prev{background:var(--paper);border-radius:14px;padding:12px 14px;font:14px/1.45 -apple-system,system-ui,sans-serif;white-space:pre-wrap;color:var(--sec);max-height:180px;overflow:auto;margin-bottom:12px}
+.note{font-size:13px;color:var(--sec);margin:0 4px 12px}
+.toast{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateY(16px) scale(.96);z-index:8;display:flex;gap:12px;align-items:center;padding:8px 8px 8px 18px;border-radius:99px;font:600 15px var(--r);max-width:calc(100vw - 32px);
+background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:inset 0 0 0 .5px var(--glassline),0 8px 24px rgba(0,0,0,.16);opacity:0;pointer-events:none;transition:.3s cubic-bezier(.2,.9,.3,1.2)}
+.toast.show{opacity:1;transform:none;pointer-events:auto}
+.toast span{min-width:0}
+.toast button{min-height:36px;padding:0 14px;border-radius:99px;background:var(--tint);color:#fff;font-weight:600;flex:none}
+.vsw{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:9px;padding:2px;margin:12px 20px 0}
+.vsw button{min-height:34px;border-radius:7px;font:600 14px var(--r);color:var(--sec)}
+.vsw button.on{background:light-dark(#fff,#636366);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pvbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 20px 8px;font-size:13px;color:var(--sec)}
+.pvbar button{min-height:34px;padding:0 13px;border-radius:99px;background:var(--fill);font:600 13px var(--r);color:var(--ink);flex:none}
+.pvs{overflow:auto;margin:0 10px;border-radius:12px;-webkit-overflow-scrolling:touch}
+.pvz{position:relative;margin:0 auto}
+.pvz img{display:block;width:100%;height:auto;border-radius:12px;user-select:none;-webkit-user-drag:none}
+.band{position:absolute;border-radius:7px;cursor:pointer;border:2px solid transparent;transition:background .2s,border-color .2s}
+.band.none{border:1.5px dashed rgba(60,60,67,.35)}
+.band.mine{border-color:var(--mc)}
+.bb{position:absolute;right:3px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:3px;min-height:24px;padding:2px 8px 2px 3px;border-radius:99px;background:rgba(255,255,255,.96);color:#1c1c1e;font:700 11px var(--r);box-shadow:0 1px 4px rgba(0,0,0,.28);white-space:nowrap;cursor:pointer}
+.bb i{width:18px;height:18px;border-radius:50%;margin-left:-6px;display:grid;place-items:center;color:#fff;font:700 9px var(--r);font-style:normal;box-shadow:0 0 0 1.5px #fff}
+.bb i:first-child{margin-left:0}
+.bb.empty{padding:2px 9px;color:#c93400}
+.locmsg{display:flex;align-items:center;gap:8px;margin:8px 20px 0;font-size:13px;color:var(--sec)}
+.locmsg::before{content:"";width:12px;height:12px;border:2px solid var(--sep);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite;flex:none}
+.offlbl{font:600 12px var(--r);color:var(--sec);padding:14px 20px 2px}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Minha Parte</h1><button class="circ" id="editBtn" type="button" aria-label="Editar itens"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>
+
+  <div class="card" id="card" aria-live="polite">
+    <div class="chead"><span id="cWho"></span><span class="chip" id="cChip"></span></div>
+    <div class="amt" id="amt"><small>R$</small>0,00</div>
+    <div class="brk" id="brk"></div>
+    <div class="split" id="split"></div>
+    <div class="legend"><span id="lgA"></span><span id="lgB"></span></div>
+    <div class="scanbox">
+      <h2>Foto da nota</h2>
+      <p id="scanP">Tire uma foto ou escolha da galeria. Os itens e a taxa são lidos sozinhos.</p>
+      <div class="sbtns"><button class="sb" id="camBtn" type="button">Adicionar foto da nota</button><button class="sb g" id="manBtn" type="button">Digitar</button></div>
+    </div>
+  </div>
+  <p class="err hide" id="err" role="alert"></p>
+
+  <div class="ppl" id="people" role="tablist" aria-label="Quem está marcando"></div>
+  <p class="phint" id="phint"></p>
+
+  <div class="paper" id="paper">
+    <div class="ph"><b id="place"></b><span id="phS"></span></div>
+    <div id="vsw"></div>
+    <div id="pv"></div>
+    <div id="items"></div>
+    <div class="tots" id="tots"></div>
+    <div id="badge"></div>
+  </div>
+
+  <div id="paySec">
+    <p class="sec"><span>QUEM PAGA QUANTO</span><span id="allT"></span></p>
+    <div class="box" id="res"></div>
+    <p class="hint" id="resHint"></p>
+  </div>
+
+  <p class="sec"><span>AJUSTES DA CONTA</span></p>
+  <div class="box">
+    <div class="row col"><div class="lab"><span>Taxa de serviço</span><span class="pr" id="feeV"></span></div><div class="seg" id="fees" role="radiogroup" aria-label="Taxa de serviço"></div></div>
+    <label class="row"><span>Couvert por pessoa</span><input class="inl" id="cov" inputmode="decimal" placeholder="R$ 0,00"></label>
+    <label class="row"><span>Desconto na conta</span><input class="inl" id="disc" inputmode="decimal" placeholder="R$ 0,00"></label>
+    <label class="row"><span>Arredondar para cima</span><input type="checkbox" class="sw" id="round"></label>
+  </div>
+  <p class="hint">A taxa incide só sobre o que cada um consumiu. O desconto é repartido na proporção do consumo. Arredondar deixa cada valor em reais inteiros, e a sobra fica de gorjeta.</p>
+
+  <p class="sec"><span>QUEM PAGOU A CONTA</span></p>
+  <div class="box">
+    <div class="row col"><div class="chips" id="payer"></div></div>
+    <label class="row"><span>Chave Pix</span><input class="inl wide" id="pix" placeholder="e-mail, celular ou CPF" autocomplete="off"></label>
+  </div>
+  <p class="hint">A chave vai no fim da mensagem, para o pessoal transferir direto.</p>
+</div>
+
+<nav class="dock">
+  <button class="db" id="newBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nova</button>
+  <button class="db cam" id="camBtn2" type="button" aria-label="Adicionar foto da nota: câmera ou galeria"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+  <a class="db" id="sendBtn" href="#" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Compartilhar</a>
+</nav>
+
+<input type="file" id="file" accept="image/*" class="hide">
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-hidden="true"><div class="grab"></div><div id="shBody"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastT"></span><button type="button" id="undo">Desfazer</button></div>
+
+<script>
+{
+const PAL=['#5b7b9a','#b07d5b','#6f8f72','#8a76a3','#a86a72','#5f8f93','#a89160','#7d7d82','#6a6fa0','#9a6a5a'];
+const COLORS=PAL;
+const fmt=v=>(Math.round((v+Number.EPSILON)*100)/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const brl=v=>'R$ '+fmt(v);
+const num=s=>{s=String(s??'').trim().replace(/[^\d,.-]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s);return isFinite(n)?n:0};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const ini=n=>esc((String(n).trim()[0]||'?').toUpperCase());
+let uid=Date.now();const nid=()=>'x'+(uid++).toString(36);
+const CHK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--bg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const av=(p,sz=28)=>`<span class="av" style="width:${sz}px;height:${sz}px;background:${p.c};font-size:${Math.round(sz*.45)}px">${ini(p.name)}</span>`;
+const you=p=>p&&p.name==='Eu'?'Você':p?p.name:'';
+
+/* ---------- state ---------- */
+const fresh=()=>({place:'Conta da mesa',fee:10,cov:0,disc:0,round:false,payer:'a',pix:'',active:'a',noteTotal:0,people:[{id:'a',name:'Eu',c:COLORS[0]}],items:[],marks:{}});
+let S;try{S=JSON.parse(localStorage.getItem('racha-v1'))}catch(e){}
+if(!S||typeof S!=='object'||!Array.isArray(S.items)||!Array.isArray(S.people)||S.example)S=fresh();
+if(!S.marks||typeof S.marks!=='object')S.marks={};
+S.people.forEach((p,i)=>{if(!PAL.includes(p.c))p.c=COLORS[i%COLORS.length]});
+for(const k in S.marks){const m=S.marks[k];if(Array.isArray(m)){const o={};m.forEach(id=>o[id]=1);S.marks[k]=o}}
+S.disc=S.disc||0;S.pix=S.pix||'';if(!S.people.some(p=>p.id===S.payer))S.payer=S.people[0]?.id;
+S.editing=false;
+let busy=false,shown=null;
+let noPh=null;const save=()=>{try{if(S.photo&&S.photo===noPh)throw 0;localStorage.setItem('racha-v1',JSON.stringify(S))}catch(e){if(!S.photo)return;try{localStorage.setItem('racha-v1',JSON.stringify({...S,photo:null}));if(noPh!==S.photo){noPh=S.photo;setTimeout(()=>toast('Sem espaço para guardar a foto. A conta foi salva sem ela'),4400)}}catch(e2){}}};
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+const snap=()=>JSON.parse(JSON.stringify(S));
+const pById=id=>S.people.find(p=>p.id===id);
+
+/* who shares an item, with weights */
+function sharesOf(it){
+  if(it.all){const o={};S.people.forEach(p=>o[p.id]=1);return o}
+  const m=S.marks[it.id]||{};const o={};for(const id in m)if(m[id]>0&&pById(id))o[id]=m[id];return o;
+}
+
+/* ---------- math ---------- */
+function calc(){
+  const per={};S.people.forEach(p=>per[p.id]={sub:0,disc:0,fee:0,cov:0,tot:0,pay:0,extra:0,items:[],paidBy:null,carries:[]});
+  let sub=0,un=0;
+  S.items.forEach(it=>{sub+=it.price;const sh=sharesOf(it);const ids=Object.keys(sh);
+    if(!ids.length){un+=it.price;return}
+    const W=ids.reduce((s,id)=>s+sh[id],0);const eq=ids.every(id=>sh[id]===sh[ids[0]]);
+    ids.forEach(id=>{per[id].sub+=it.price*sh[id]/W;per[id].items.push({name:it.name,all:!!it.all,n:ids.length,w:sh[id],W,eq,v:it.price*sh[id]/W})})});
+  const D=Math.min(S.disc||0,sub),f=S.fee/100,cv=S.covTotal>0?S.covTotal/Math.max(1,S.people.length):(S.cov||0);
+  S.people.forEach(p=>{const r=per[p.id];r.disc=sub?D*r.sub/sub:0;r.fee=p.noFee?0:(r.sub-r.disc)*f;r.cov=cv;r.tot=r.sub-r.disc+r.fee+r.cov;r.pay=r.tot});
+  /* aniversariante: parte dividida entre quem paga */
+  const payers=S.people.filter(p=>!p.free),freeSum=S.people.filter(p=>p.free).reduce((s,p)=>s+per[p.id].tot,0);
+  if(payers.length&&freeSum>0){S.people.filter(p=>p.free).forEach(p=>per[p.id].pay=0);payers.forEach(p=>{per[p.id].extra=freeSum/payers.length;per[p.id].pay+=freeSum/payers.length})}
+  /* paga junto */
+  S.people.forEach(p=>{const t=p.with&&pById(p.with);if(t&&t.id!==p.id&&t.with!==p.id&&!p.free&&!t.free&&!(t.with&&pById(t.with))){per[t.id].pay+=per[p.id].pay;per[t.id].carries.push(p.id);per[p.id].pay=0;per[p.id].paidBy=t.id}});
+  if(S.round)S.people.forEach(p=>{const r=per[p.id];if(r.pay>0.004)r.pay=Math.ceil(r.pay-0.004)});
+  else{/* fecha em centavos: a soma das partes bate com o total; o centavo que sobra vai para quem tem a maior fração */
+    const ids=S.people.map(p=>p.id).filter(id=>per[id].pay>0);const tc=Math.round((ids.reduce((s,id)=>s+per[id].pay,0)+Number.EPSILON)*100);let acc=0;
+    const fr=ids.map(id=>{const c=per[id].pay*100,fl=Math.floor(c+1e-6);acc+=fl;return{id,r:c-fl,fl}});
+    fr.sort((a,b)=>b.r-a.r).forEach((x,i)=>per[x.id].pay=(x.fl+(i<tc-acc?1:0))/100)}
+  const bill=(sub-D)*(1+f)+cv*S.people.length;
+  const collected=S.people.reduce((s,p)=>s+per[p.id].pay,0);
+  const unT=sub?un*(1-D/sub)*(1+f):0;
+  const nfT=S.people.reduce((s,p)=>s+(p.noFee?(per[p.id].sub-per[p.id].disc)*f:0),0);
+  return{per,sub,un,unT,D,bill,collected,cov:cv,nfT};
+}
+
+function setAmt(v){const el=$('amt');const from=shown??v;shown=v;const paint=x=>{el.innerHTML='<small>R$</small>'+fmt(x)};
+  if(RM||Math.abs(from-v)<0.005){paint(v);return}
+  const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/380);const e=1-Math.pow(1-k,3);paint(from+(v-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+/* text describing who shares an item */
+function whoText(it,r){
+  const sh=sharesOf(it);const ids=Object.keys(sh);
+  if(!ids.length)return{t:'Ninguém marcou',cls:'free'};
+  if(it.all)return{t:`Mesa toda · ${brl(it.price/ids.length)} cada`};
+  const W=ids.reduce((s,id)=>s+sh[id],0);const eq=ids.every(id=>sh[id]===sh[ids[0]]);
+  const isMe=id=>pById(id).name==='Eu';const ord=ids.sort((a,b)=>(isMe(a)?-1:isMe(b)?1:0));
+  if(ids.length===1)return{t:isMe(ord[0])?'Só você':`Só ${pById(ord[0]).name}`};
+  const names=ord.map(id=>{const n=isMe(id)?'Você':pById(id).name;return eq?n:`${n} ${sh[id]}/${W}`});
+  return{t:names.join(', ')+(eq?` · ${brl(it.price/ids.length)} cada`:'')};
+}
+
+/* ---------- render ---------- */
+function render(){
+  const act=pById(S.active);const r=calc();const me=act?r.per[act.id]:null;
+  const scan=busy||!S.items.length;
+  $('card').classList.toggle('scan',scan);$('card').classList.toggle('busy',busy);
+  if(!busy)$('scanP').textContent='Tire uma foto ou escolha da galeria. Os itens e a taxa são lidos sozinhos.';
+  $('cWho').textContent=scan?'Nova conta':act?(act.name==='Eu'?'Você paga':act.name+' paga'):'';
+  $('cChip').textContent=S.place||'Conta';$('cChip').classList.toggle('hide',scan);
+  const by=me&&me.paidBy?pById(me.paidBy):null;
+  if(by){$('amt').classList.add('by');$('amt').textContent='Pago por '+by.name;shown=null}
+  else if(act&&act.free&&me){$('amt').classList.add('by');$('amt').textContent='Não paga 🎉';shown=null}
+  else{$('amt').classList.remove('by');setAmt(me?me.pay:0)}
+  $('brk').innerHTML=me?[`<span>Consumo <b>${fmt(me.sub-me.disc)}</b></span>`,me.fee?`<span>Serviço <b>${fmt(me.fee)}</b></span>`:act.noFee?'<span>Sem serviço</span>':'',me.cov?`<span>Couvert <b>${fmt(me.cov)}</b></span>`:'',me.extra?`<span>Aniversariante <b>${fmt(me.extra)}</b></span>`:'',me.carries.length?`<span>Inclui ${esc(me.carries.map(id=>pById(id).name).join(', '))}</span>`:''].join(''):'';
+  const T=r.collected+r.unT||1;
+  $('split').innerHTML=S.people.map(p=>`<i class="${act&&p.id===act.id?'me':'oth'}" style="flex-grow:${r.per[p.id].pay/T}"></i>`).join('')+(r.unT>0.005?`<i class="un" style="flex-grow:${r.unT/T}"></i>`:'');
+  $('lgA').textContent=me&&me.pay?`${Math.round(me.pay/T*100)}% da mesa`:'';
+  $('lgB').textContent=r.unT>0.005?`${brl(r.unT)} sem dono`:`Mesa ${brl(r.collected)}`;
+  /* people */
+  $('people').innerHTML=S.people.map(p=>{const x=r.per[p.id];const pct=Math.min(1,x.pay/T);const C=2*Math.PI*26;
+    return `<button class="pp ${act&&p.id===act.id?'on':''}" role="tab" aria-selected="${act&&p.id===act.id}" data-p="${esc(p.id)}" type="button">
+    <span class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="3"/><circle cx="29" cy="29" r="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-opacity="${pct>0.001?1:0}" stroke-dasharray="${C*pct} ${C}" style="transition:stroke-dasharray .5s"/></svg>
+    <span class="av" style="background:${p.c}">${ini(p.name)}</span></span><span class="nm">${esc(p.name)}</span><span class="v">${x.paidBy?'junto':p.free?'🎉':fmt(x.pay)}</span></button>`}).join('')
+    +`<button class="pp add" id="addP" type="button"><span class="ring"><span class="av">+</span></span><span class="nm">Pessoa</span></button>`;
+  $('phint').textContent=S.people.length>1?`Marcando por ${act&&act.name==='Eu'?'você':act?act.name:''}. Toque num nome para trocar; toque de novo para opções.`:'Adicione quem está na mesa. Toque no seu nome para trocar “Eu” pelo seu nome.';
+  /* receipt */
+  $('paper').classList.toggle('hide',!S.items.length&&!S.editing);
+  $('place').textContent=S.place||'Conta da mesa';
+  $('phS').textContent=S.editing?'Toque num item para corrigir':`Toque no que ${act&&act.name!=='Eu'?act.name+' comeu':'você comeu'} · “Quem comeu?” para dividir`;
+  const hasPhoto=!!S.photo&&S.items.length>0;const view=hasPhoto?(S.view||'photo'):'list';
+  $('vsw').innerHTML=hasPhoto?`<div class="vsw" role="tablist"><button type="button" data-view="photo" class="${view==='photo'?'on':''}">Foto</button><button type="button" data-view="list" class="${view==='list'?'on':''}">Lista</button></div>`:'';
+  $('pv').innerHTML=view==='photo'?photoView(act):'';
+  const listItems=view==='photo'?S.items.filter(i=>!i.box):S.items;
+  $('items').classList.toggle('editing',S.editing);
+  $('items').innerHTML=(view==='photo'&&listItems.length&&!S.locating?`<p class="offlbl">Fora da foto · ${listItems.length} ${listItems.length>1?'itens':'item'}</p>`:'')+(view==='photo'&&S.locating?'':listItems.map(it=>{const sh=sharesOf(it);const ids=Object.keys(sh);const mine=act&&sh[act.id];const w=whoText(it,r);
+    const stack=ids.slice(0,4).map(id=>{const p=pById(id);return `<i style="background:${p.c}">${ini(p.name)}</i>`}).join('');
+    return `<div class="it ${mine&&!S.editing?(ids.length>1?'on part':'on'):''} ${w.cls||''}" data-i="${esc(it.id)}" role="button" tabindex="0" aria-pressed="${!!mine}">
+      <span class="ck">${CHK}</span><span class="del" data-rm="${esc(it.id)}" aria-label="Apagar">−</span>
+      <span class="mid"><span>${esc(it.name)}</span><span class="s${it.sus?' sus':''}">${esc(w.t)}${it.sus?' · confira o preço':''}</span></span>
+      <span class="right"><span class="pr">${brl(it.price)}</span>${ids.length?`<button type="button" class="who" data-who="${esc(it.id)}" aria-label="Quem comeu ${esc(it.name)}"><span class="stack">${stack}</span>${it.all?'Mesa':ids.length>1?'÷'+ids.length:'Dividir'}</button>`:`<button type="button" class="who empty" data-who="${esc(it.id)}">Quem comeu?</button>`}</span></div>`}).join('')
+    +(S.editing?`<div class="it addrow" id="addI" role="button" tabindex="0"><span class="ck" style="display:grid;background:var(--green);box-shadow:none"><svg width="14" height="14" viewBox="0 0 24 24" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="mid">Adicionar item</span></div>`:''));
+  $('tots').innerHTML=`<div><span>Subtotal</span><span>${brl(r.sub)}</span></div>${r.D?`<div><span>Desconto</span><span>− ${brl(r.D)}</span></div>`:''}<div><span>Serviço ${String(S.fee).replace('.',',')}%</span><span>${brl((r.sub-r.D)*S.fee/100)}</span></div>${r.cov?`<div><span>Couvert × ${S.people.length}</span><span>${brl(r.cov*S.people.length)}</span></div>`:''}<div class="big"><span>Total</span><span>${brl(r.bill)}</span></div>`;
+  if(S.noteTotal>0){const d=Math.abs(r.bill-S.noteTotal);$('badge').innerHTML=d<0.06?`<span class="badge ok">✓ Confere com a nota</span>`:`<span class="badge bad">⚠ A nota diz ${brl(S.noteTotal)}</span>`}else $('badge').innerHTML='';
+  /* who pays */
+  $('paySec').classList.toggle('hide',!S.items.length);
+  $('allT').textContent=brl(r.collected);
+  $('res').innerHTML=S.people.map(p=>{const x=r.per[p.id];const tags=[];
+    if(p.free)tags.push('<span class="tag">🎉 Não paga</span>');if(x.paidBy)tags.push(`<span class="tag">Paga junto com ${esc(pById(x.paidBy).name)}</span>`);
+    if(x.carries.length)tags.push(`<span class="tag">Inclui ${esc(x.carries.map(id=>pById(id).name).join(', '))}</span>`);
+    if(p.noFee)tags.push('<span class="tag">Sem serviço</span>');if(p.id===S.payer)tags.push('<span class="tag">Pagou a conta</span>');
+    if(p.paid&&p.id!==S.payer&&x.pay>0)tags.push('<span class="tag ok">✓ Já pagou</span>');
+    const n=x.items.length;
+    return `<button class="row prow" type="button" data-po="${esc(p.id)}">${av(p,34)}<span class="mid"><span>${esc(p.name)}</span><span class="s">${tags.join('')||`<span>${n} ${n===1?'item':'itens'}</span>`}</span></span><span class="amtR ${p.paid&&p.id!==S.payer&&x.pay>0?'paid':''}">${x.paidBy||p.free?'—':brl(x.pay)}</span><span class="chev">›</span></button>`}).join('');
+  const diff=r.collected-(r.bill-r.unT);
+  $('resHint').textContent=r.unT>0.005?`Faltam ${brl(r.unT)} em itens sem dono. Marque quem comeu ou use “Mesa toda”.`:r.nfT>0.004?`Faltam ${brl(r.nfT)} de serviço de quem está sem taxa. Esse valor fica por conta de quem pagou a conta.`:S.round&&diff>0.004?`Com o arredondamento sobram ${brl(diff)} de gorjeta.`:'Toque numa pessoa para: não paga, paga junto, sem serviço ou já pagou.';
+  /* settings */
+  const FEES=[0,10,12,13,15];const fi=FEES.indexOf(S.fee);
+  $('fees').innerHTML=`<span class="th" style="transform:translateX(${Math.max(0,fi)*100}%);opacity:${fi<0?0:1}"></span>`+FEES.map(v=>`<button type="button" role="radio" aria-checked="${S.fee===v}" data-fee="${v}">${v}%</button>`).join('');
+  $('feeV').textContent=brl((r.sub-r.D)*S.fee/100);
+  if(document.activeElement!==$('cov'))$('cov').value=r.cov?brl(r.cov):'';
+  if(document.activeElement!==$('disc'))$('disc').value=S.disc?brl(S.disc):'';
+  $('round').checked=!!S.round;
+  $('payer').innerHTML=S.people.map(p=>`<button type="button" class="chp ${p.id===S.payer?'on':''}" data-payer="${esc(p.id)}">${av(p,26)}${esc(p.name)}</button>`).join('');
+  if(document.activeElement!==$('pix'))$('pix').value=S.pix||'';
+  $('editBtn').classList.toggle('on',S.editing);
+  $('sendBtn').href=S.items.length?'https://wa.me/?text='+encodeURIComponent(msgGroup()):'#';
+  if(sheetMode)paintSheet();
+  save();
+}
+
+/* ---------- photo view ---------- */
+function groupsOf(){const g=new Map();S.items.forEach(i=>{const k=i.line||i.id;(g.get(k)||g.set(k,[]).get(k)).push(i)});return g}
+function photoView(act){
+  const z=S.zoom||1;let bands='';
+  /* tidy boxes: one shared column, no vertical overlap */
+  const G=[...groupsOf()].filter(([k,us])=>us[0].box).map(([k,us])=>({k,us,b:us[0].box.slice()})).sort((a,b)=>a.b[1]-b.b[1]);
+  const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:0};
+  const X0=Math.max(0,med(G.map(g=>g.b[0]))-.02),X1=Math.min(1,med(G.map(g=>g.b[2]))+.02);
+  G.forEach((g,i)=>{g.b[0]=X0;g.b[2]=X1;g.b[1]=Math.max(0,g.b[1]-.004);g.b[3]=Math.min(1,g.b[3]+.004);if(i>0&&g.b[1]<G[i-1].b[3]){const mid=(g.b[1]+G[i-1].b[3])/2;G[i-1].b[3]=mid;g.b[1]=mid}});
+  G.forEach(({k,us,b})=>{
+    const owners=new Map();let assigned=0,allM=us.every(u=>u.all);
+    us.forEach(u=>{const sh=sharesOf(u);const ids=Object.keys(sh);if(ids.length)assigned++;ids.forEach(id=>owners.set(id,(owners.get(id)||0)+1))});
+    const ids=[...owners.keys()];const cols=ids.map(id=>pById(id).c);
+    let bg='';if(allM)bg='rgba(142,142,147,.38)';else if(cols.length===1)bg=cols[0]+'66';else if(cols.length>1){const st=100/cols.length;bg='linear-gradient(90deg,'+cols.map((c,i)=>`${c}66 ${i*st}% ${(i+1)*st}%`).join(',')+')'}
+    const mine=act&&owners.has(act.id);
+    const n=us.length;let lab;
+    if(!assigned)lab='';else if(allM)lab='Mesa';else if(n>1)lab=`${assigned} de ${n}`;else lab=''
+    const dots=allM?'':ids.slice(0,4).map(id=>{const p=pById(id);return `<i style="background:${p.c}">${ini(p.name)}</i>`}).join('');
+    const x0=b[0],y0=b[1],x1=b[2],y1=b[3]-.002;
+    const sus=us.some(u=>u.sus);
+    bands+=`<div class="band ${assigned?'':'none'} ${mine?'mine':''} ${sus?'sus':''}" data-band="${esc(k)}" role="button" tabindex="0" aria-label="${esc(us[0].name)}" style="left:${x0*100}%;top:${y0*100}%;width:${(x1-x0)*100}%;height:${(y1-y0)*100}%;${bg?'background:'+bg+';':''}${mine?'--mc:'+act.c+';':''}">${assigned?`<span class="bb" data-bwho="${esc(k)}">`:'<span class="hide">'}${dots}${lab?`<span>${lab}</span>`:''}</span></div>`});
+  return `<div class="pvbar"><span>${S.editing?'Toque numa faixa para corrigir':`Toque na linha do que ${act&&act.name!=='Eu'?esc(act.name)+' comeu':'você comeu'}`}</span><button type="button" data-zoom>${z>1?'Reduzir':'Ampliar'}</button></div>
+  <div class="pvs"><div class="pvz" style="width:${z*100}%"><img src="${S.photo}" alt="Foto da nota">${bands}</div></div>${S.locating?'<p class="locmsg">Localizando os itens na foto…</p>':''}`;
+}
+function tapBand(k){const us=groupsOf().get(k);if(!us)return;
+  if(S.editing){openSheet('item',us[0].id);return}
+  if(us.length===1){tapItem(us[0].id);return}openSheet('units',k)}
+$('pv').addEventListener('click',e=>{
+  if(e.target.closest('[data-zoom]')){S.zoom=(S.zoom||1)>1?1:1.7;render();return}
+  const w=e.target.closest('[data-bwho]');if(w){const us=groupsOf().get(w.dataset.bwho);if(!us)return;if(S.editing){openSheet('item',us[0].id);return}us.length>1?openSheet('units',w.dataset.bwho):openSheet('who',us[0].id);return}
+  const b=e.target.closest('[data-band]');if(b)tapBand(b.dataset.band)});
+$('pv').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-band]')){e.preventDefault();tapBand(e.target.dataset.band)}});
+$('vsw').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){S.view=b.dataset.view;render()}});
+
+/* ---------- toast + undo ---------- */
+let undoState=null,tt;
+function toast(msg,prev){undoState=prev?JSON.stringify(prev):null;$('toastT').textContent=msg;$('undo').classList.toggle('hide',!prev);$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),4200)}
+$('undo').addEventListener('click',()=>{if(undoState){S=JSON.parse(undoState);S.editing=false;closeSheet();render()}$('toast').classList.remove('show')});
+
+/* ---------- sheets ---------- */
+let sheetMode=null;
+const head=(title,sub,save)=>`<div class="sh"><button class="circ" type="button" data-act="close" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="t"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span>${save?`<button class="circ on" type="button" data-act="${save}" aria-label="Salvar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`:'<span style="width:38px"></span>'}</div>`;
+function paintSheet(){
+  const m=sheetMode;if(!m)return;const body=$('shBody');const r=calc();
+  if(m.mode==='who'){const it=S.items.find(i=>i.id===m.id);if(!it){closeSheet();return}
+    const sh=sharesOf(it);const ids=Object.keys(sh);const W=ids.reduce((s,id)=>s+sh[id],0);
+    body.innerHTML=head(esc(it.name),brl(it.price),null)+
+    `<p class="note">Quem comeu? Marque uma ou mais pessoas. Se alguém comeu mais, aumente as partes.</p>
+    <div class="fl">${S.people.map(p=>{const on=sh[p.id]>0;return `<div class="sr ${on?'on':''}" data-tg="${esc(p.id)}" role="checkbox" aria-checked="${on}" tabindex="0">
+      <span class="ck">${CHK}</span>${av(p,30)}<span class="mid"><span>${esc(you(p))}</span>${on&&ids.length>1?`<span class="s">${sh[p.id]} ${sh[p.id]>1?'partes':'parte'}</span>`:''}</span>
+      ${on&&ids.length>1&&!it.all?`<span class="stp"><button type="button" data-w="${esc(p.id)}" data-d="-1" aria-label="Menos">−</button><span>${sh[p.id]}</span><button type="button" data-w="${esc(p.id)}" data-d="1" aria-label="Mais">+</button></span>`:''}
+      <span class="val">${on?brl(it.price*sh[p.id]/W):''}</span></div>`}).join('')}</div>
+    <div class="acts"><button class="bt ${it.all?'pri':''}" type="button" data-act="all">${it.all?'✓ ':''}Mesa toda</button><button class="bt" type="button" data-act="clear">Ninguém</button></div>
+    <button class="bt pri" type="button" data-act="close">Pronto</button>
+    <button class="bt lnk" type="button" data-act="edit">Editar nome ou preço</button>`;
+  }
+  else if(m.mode==='units'){const us=S.items.filter(i=>(i.line||i.id)===m.id);if(!us.length){closeSheet();return}
+    const n=us.length,unit=us[0].price;const own=u=>{if(u.all)return '*';const ids=Object.keys(sharesOf(u));return ids.length===1?ids[0]:ids.length>1?'+':null};
+    const free=us.filter(u=>own(u)===null).length,allM=us.every(u=>u.all),shared=us.filter(u=>own(u)==='+').length;
+    body.innerHTML=head(esc(us[0].name),`${n} × ${brl(unit)}`,null)+
+    `<p class="note">Quem pegou cada uma? Use + e − para cada pessoa.</p>
+    <div class="fl">${S.people.map(p=>{const c=us.filter(u=>own(u)===p.id).length;return `<div class="sr ${c?'on':''}">${av(p,30)}<span class="mid"><span>${esc(you(p))}</span></span>
+      <span class="stp"><button type="button" data-u="${esc(p.id)}" data-d="-1" aria-label="Menos">−</button><span>${c}</span><button type="button" data-u="${esc(p.id)}" data-d="1" aria-label="Mais">+</button></span>
+      <span class="val" style="min-width:64px;text-align:right">${c?brl(unit*c):''}</span></div>`}).join('')}</div>
+    <p class="note" style="color:${free?'var(--orange)':'var(--green)'}">${allM?'Dividido entre a mesa toda':free?`${free} de ${n} ainda sem dono`:'✓ Todas distribuídas'}${shared?` · ${shared} dividida${shared>1?'s':''} entre várias pessoas`:''}</p>
+    <div class="acts"><button class="bt ${allM?'pri':''}" type="button" data-act="all">${allM?'✓ ':''}Mesa toda</button><button class="bt pri" type="button" data-act="close">Pronto</button></div>`;
+  }
+  else if(m.mode==='item'){const it=S.items.find(i=>i.id===m.id);
+    body.innerHTML=head(it?'Editar item':'Novo item','', 'saveItem')+
+    `<div class="fl"><label class="fld"><span>Nome</span><input id="fA" autocomplete="off" value="${it?esc(it.name):''}"></label><label class="fld"><span>Preço</span><input id="fB" inputmode="decimal" placeholder="0,00" value="${it?it.price.toFixed(2).replace('.',','):''}"></label></div>
+    ${it?'<button class="bt red" type="button" data-act="delItem">Apagar item</button>':''}`;
+  }
+  else if(m.mode==='newp'){
+    body.innerHTML=head('Nova pessoa','','saveP')+`<div class="fl"><label class="fld"><span>Nome</span><input id="fA" autocomplete="off" maxlength="20"></label></div>`;
+  }
+  else if(m.mode==='person'){const p=pById(m.id);if(!p){closeSheet();return}const x=r.per[p.id];
+    const others=S.people.filter(o=>o.id!==p.id);
+    body.innerHTML=head(esc(p.name),x.paidBy?'Paga junto':p.free?'Não paga':brl(x.pay),null)+
+    `<div class="fl"><label class="fld"><span>Nome</span><input id="pName" autocomplete="off" maxlength="20" value="${esc(p.name)}"></label></div>
+    <div class="fl">
+      <label class="fld"><span class="lbl2">🎉 Não paga<br><small style="color:var(--sec);font-size:13px">Aniversariante: a parte dele é dividida entre os outros</small></span><input type="checkbox" class="sw" data-flag="free" ${p.free?'checked':''}></label>
+      <label class="fld"><span class="lbl2">Sem taxa de serviço<br><small style="color:var(--sec);font-size:13px">Não paga os ${S.fee}% sobre o que consumiu</small></span><input type="checkbox" class="sw" data-flag="noFee" ${p.noFee?'checked':''}></label>
+      ${p.id!==S.payer?`<label class="fld"><span class="lbl2">Já pagou${x.pay>0?` ${brl(x.pay)}`:''}<br><small style="color:var(--sec);font-size:13px">Transferiu para quem pagou a conta</small></span><input type="checkbox" class="sw" data-flag="paid" ${p.paid?'checked':''}></label>`:''}
+    </div>
+    ${others.length?`<p class="note">Paga junto com (ex.: casal)</p><div class="chips" style="margin-bottom:14px"><button type="button" class="chp nav ${!p.with?'on':''}" data-with="">Ninguém</button>${others.map(o=>`<button type="button" class="chp ${p.with===o.id?'on':''}" data-with="${esc(o.id)}">${av(o,26)}${esc(o.name)}</button>`).join('')}</div>`:''}
+    <button class="bt pri" type="button" data-act="close">Pronto</button>
+    ${S.people.length>1?'<button class="bt red" type="button" data-act="delP" style="margin-top:8px">Tirar da mesa</button>':''}`;
+  }
+
+}
+function openSheet(mode,id){sheetMode={mode,id};paintSheet();$('scrim').classList.add('open');$('sheet').classList.add('open');$('sheet').setAttribute('aria-hidden','false');
+  if(mode==='item'||mode==='newp')setTimeout(()=>{const a=$('fA');a&&a.focus()},320)}
+function closeSheet(){if(!sheetMode)return;sheetMode=null;$('scrim').classList.remove('open');$('sheet').classList.remove('open');$('sheet').setAttribute('aria-hidden','true');document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}
+$('scrim').addEventListener('click',()=>{closeSheet();render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetMode){closeSheet();render()}
+  if(e.key==='Enter'&&sheetMode&&e.target.matches('#fA,#fB')){e.preventDefault();sheetAct(sheetMode.mode==='newp'?'saveP':'saveItem')}});
+function toggleShare(it,pid){
+  if(it.all){const o={};S.people.forEach(p=>o[p.id]=1);S.marks[it.id]=o;it.all=false}
+  const m=S.marks[it.id]||(S.marks[it.id]={});if(m[pid]>0)delete m[pid];else m[pid]=1;
+}
+function sheetAct(a,el){
+  const m=sheetMode;if(!m&&a!=='close')return;
+  if(a==='close'){closeSheet();render();return}
+  if(a==='all'&&m.mode==='units'){const us=S.items.filter(i=>(i.line||i.id)===m.id);const on=!us.every(u=>u.all);us.forEach(u=>{u.all=on;S.marks[u.id]={}});buzz();render();return}
+  if(a==='all'){const it=S.items.find(i=>i.id===m.id);if(!it)return;it.all=!it.all;if(it.all)S.marks[it.id]={};buzz();render();return}
+  if(a==='clear'){const it=S.items.find(i=>i.id===m.id);if(!it)return;it.all=false;S.marks[it.id]={};render();return}
+  if(a==='edit'){openSheet('item',m.id);return}
+  if(a==='saveItem'){const n=$('fA').value.trim();if(!n){$('fA').focus();return}const price=Math.max(0,num($('fB').value));
+    const it=S.items.find(i=>i.id===m.id);if(it){it.name=n.slice(0,60);it.price=price;S.items.forEach(u=>{if(u.line&&u.line===it.line)u.sus=false});it.sus=false}else S.items.push({id:nid(),name:n.slice(0,60),price});closeSheet();render();return}
+  if(a==='delItem'){const prev=snap();S.items=S.items.filter(i=>i.id!==m.id);delete S.marks[m.id];closeSheet();render();toast('Item apagado',prev);return}
+  if(a==='saveP'){const n=$('fA').value.trim();if(!n){$('fA').focus();return}const used=S.people.map(p=>p.c);
+    const p={id:nid(),name:n.slice(0,20),c:COLORS.find(c=>!used.includes(c))||COLORS[S.people.length%COLORS.length]};S.people.push(p);S.active=p.id;closeSheet();render();return}
+  if(a==='delP'){const p=pById(m.id);const prev=snap();S.people=S.people.filter(x=>x.id!==m.id);for(const k in S.marks)delete S.marks[k][m.id];
+    S.people.forEach(x=>{if(x.with===m.id)x.with=null});if(S.active===m.id)S.active=S.people[0]?.id;if(S.payer===m.id)S.payer=S.people[0]?.id;closeSheet();render();toast(`${p.name} saiu da mesa`,prev);return}
+}
+$('sheet').addEventListener('click',e=>{
+  const act=e.target.closest('[data-act]');if(act){sheetAct(act.dataset.act,act);return}
+  const uu=e.target.closest('[data-u]');if(uu&&sheetMode.mode==='units'){const us=S.items.filter(i=>(i.line||i.id)===sheetMode.id);const pid=uu.dataset.u;
+    const own=u=>{if(u.all)return '*';const ids=Object.keys(sharesOf(u));return ids.length===1?ids[0]:ids.length>1?'+':null};
+    if(+uu.dataset.d>0){let u=us.find(x=>own(x)===null);if(!u&&us.every(x=>x.all)){us.forEach(x=>{x.all=false;S.marks[x.id]={}});u=us[0]}if(u){u.all=false;S.marks[u.id]={[pid]:1}}else{toast('Todas já têm dono. Tire uma de alguém primeiro.');return}}
+    else{const u=[...us].reverse().find(x=>own(x)===pid);if(u)S.marks[u.id]={}}
+    buzz();render();return}
+  const w=e.target.closest('[data-w]');if(w){const it=S.items.find(i=>i.id===sheetMode.id);const mm=S.marks[it.id]||{};mm[w.dataset.w]=Math.max(1,Math.min(9,(mm[w.dataset.w]||1)+ +w.dataset.d));S.marks[it.id]=mm;buzz();render();return}
+  const tg=e.target.closest('[data-tg]');if(tg&&sheetMode.mode==='who'){const it=S.items.find(i=>i.id===sheetMode.id);toggleShare(it,tg.dataset.tg);buzz();render();return}
+  const wi=e.target.closest('[data-with]');if(wi){const p=pById(sheetMode.id);p.with=wi.dataset.with||null;if(p.with){const t=pById(p.with);if(t&&t.with===p.id)t.with=null}render();return}
+});
+$('sheet').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-tg]')){e.preventDefault();e.target.click()}});
+$('sheet').addEventListener('change',e=>{const t=e.target;if(!sheetMode)return;
+  if(t.dataset.flag){const p=pById(sheetMode.id);p[t.dataset.flag]=t.checked;if(t.dataset.flag==='free'&&t.checked){p.with=null;S.people.forEach(o=>{if(o.with===p.id)o.with=null})}buzz();render();return}
+  if(t.id==='pName'){const p=pById(sheetMode.id);const v=t.value.trim();if(v)p.name=v.slice(0,20);render()}});
+
+/* ---------- messages ---------- */
+function itemLines(x){const g=new Map();x.items.forEach(i=>{const suf=i.all?' (mesa toda)':i.n>1?(i.eq?` (÷${i.n})`:` (${i.w}/${i.W})`):'';const k=i.name+suf;const o=g.get(k)||{c:0,v:0};o.c++;o.v+=i.v;g.set(k,o)});
+  return [...g].map(([k,o])=>`• ${o.c>1?o.c+'× ':''}${k} — ${brl(o.v)}`)}
+const today=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
+function msgGroup(){const r=calc();const L=[`🧾 *${S.place||'Conta da mesa'}* · ${today()}`,''];const fp=String(S.fee).replace('.',',');
+  S.people.forEach(p=>{const x=r.per[p.id];const nm=p.name;
+    if(p.free){L.push(`*${nm}* 🎉 não paga`);L.push(...itemLines(x));L.push('');return}
+    if(x.paidBy){L.push(`*${nm}* (paga junto com ${pById(x.paidBy).name})`);L.push(...itemLines(x));L.push('');return}
+    L.push(`*${nm} — ${brl(x.pay)}*${p.paid&&p.id!==S.payer?' ✅ pago':''}`);
+    L.push(...itemLines(x));
+    if(x.disc>0.004)L.push(`• Desconto — − ${brl(x.disc)}`);
+    if(x.fee>0.004)L.push(`• Serviço ${fp}% — ${brl(x.fee)}`);
+    if(x.cov>0.004)L.push(`• Couvert — ${brl(x.cov)}`);
+    if(x.extra>0.004)L.push(`• Parte do aniversariante — ${brl(x.extra)}`);
+    x.carries.forEach(id=>{const o=pById(id),y=r.per[id];L.push(`• Parte de ${o.name} — ${brl(y.tot+(y.extra||0))}`)});
+    L.push('')});
+  L.push(`*Total da mesa: ${brl(r.collected)}*`);
+  if(S.round)L.push('Valores arredondados para cima');
+  if(r.unT>0.005)L.push(`⚠️ ${brl(r.unT)} ainda sem dono`);
+  const pay=pById(S.payer);if(pay&&S.pix.trim())L.push('',`💸 Pix para *${pay.name}*: ${S.pix.trim()}`);
+  return L.join('\n')}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Resumo copiado')}catch(e){toast('Não foi possível copiar aqui')}}
+
+/* ---------- people ---------- */
+$('people').addEventListener('click',e=>{if(e.target.closest('#addP')){openSheet('newp');return}
+  const b=e.target.closest('[data-p]');if(!b)return;const id=b.dataset.p;
+  if(id===S.active){openSheet('person',id);return}S.active=id;buzz();render()});
+$('res').addEventListener('click',e=>{const b=e.target.closest('[data-po]');if(b)openSheet('person',b.dataset.po)});
+
+/* ---------- items ---------- */
+function tapItem(id){const it=S.items.find(i=>i.id===id);if(!it)return;
+  if(S.editing){openSheet('item',id);return}
+  const act=pById(S.active);if(!act){openSheet('newp');return}
+  const prev=snap();const before=Object.keys(sharesOf(it));const had=before.includes(act.id);
+  toggleShare(it,act.id);buzz();render();
+  const now=Object.keys(sharesOf(it));
+  if(!had&&now.length>1){const others=now.filter(x=>x!==act.id).map(x=>pById(x).name==='Eu'?'você':pById(x).name);
+    toast(`Dividido com ${others.length>2?others.length+' pessoas':others.join(' e ')} · ${brl(it.price/now.length)} cada`,prev)}
+}
+$('items').addEventListener('click',e=>{
+  if(e.target.closest('#addI')){openSheet('item');return}
+  const w=e.target.closest('[data-who]');if(w){openSheet('who',w.dataset.who);return}
+  const rm=e.target.closest('[data-rm]');if(rm){const prev=snap();S.items=S.items.filter(i=>i.id!==rm.dataset.rm);delete S.marks[rm.dataset.rm];render();toast('Item apagado',prev);return}
+  const it=e.target.closest('[data-i]');if(it)tapItem(it.dataset.i)});
+$('items').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-i],#addI')){e.preventDefault();e.target.id==='addI'?openSheet('item'):tapItem(e.target.dataset.i)}});
+$('editBtn').addEventListener('click',()=>{S.editing=!S.editing;render()});
+$('manBtn').addEventListener('click',()=>{S.editing=true;render();openSheet('item')});
+
+/* ---------- settings ---------- */
+$('fees').addEventListener('click',e=>{const b=e.target.closest('[data-fee]');if(b){S.fee=+b.dataset.fee;buzz();render()}});
+[['cov','cov'],['disc','disc']].forEach(([id,k])=>{const el=$(id);
+  el.addEventListener('focus',()=>{const v=k==='cov'?Math.round(calc().cov*100)/100:S[k];el.value=v?String(v).replace('.',','):''});
+  el.addEventListener('input',()=>{S[k]=Math.max(0,num(el.value));if(k==='cov')S.covTotal=0;render()});
+  el.addEventListener('blur',render)});
+$('round').addEventListener('change',e=>{S.round=e.target.checked;buzz();render()});
+$('payer').addEventListener('click',e=>{const b=e.target.closest('[data-payer]');if(b){S.payer=b.dataset.payer;render()}});
+$('pix').addEventListener('input',e=>{S.pix=e.target.value.slice(0,80);save()});
+$('pix').addEventListener('blur',render);
+
+/* ---------- dock ---------- */
+$('newBtn').addEventListener('click',()=>{buzz();scrollTo({top:0,behavior:'smooth'});
+  if(!S.items.length){S.editing=false;render();const c=$('card');c.animate&&!RM&&c.animate([{transform:'scale(1)'},{transform:'scale(1.03)'},{transform:'scale(1)'}],{duration:350,easing:'ease-out'});toast('Conta vazia. Fotografe a nota para começar');return}
+  const prev=snap();S.items=[];S.marks={};S.place='Conta da mesa';S.noteTotal=0;S.cov=0;S.covTotal=0;S.disc=0;S.editing=false;S.photo=null;S.view='photo';S.zoom=1;
+  S.people.forEach(p=>{p.paid=false;p.free=false;p.noFee=false;p.with=null});
+  render();toast('Nova conta · pessoas mantidas',prev)});
+$('sendBtn').addEventListener('click',e=>{if(!S.items.length){e.preventDefault();toast('Fotografe a nota primeiro');return}const t=msgGroup();$('sendBtn').href='https://wa.me/?text='+encodeURIComponent(t);try{navigator.clipboard.writeText(t).catch(()=>{})}catch(x){}});
+
+/* photo → Claude (logged in) or on-device OCR (anyone) */
+let sample=null,imgOK=null,scanToken=0;
+(window.claude&&typeof window.claude.use==='function'?window.claude.use('sample'):Promise.resolve(null)).then(async s=>{sample=s;if(!s)return;try{const L=await s.limits();imgOK=!!(L&&L.images)}catch(e){imgOK=false}}).catch(()=>{});
+const showErr=t=>{$('err').textContent=t;$('err').classList.toggle('hide',!t)};
+const setP=t=>{if(busy)$('scanP').textContent=t};
+const pick=id=>{if(busy)return;showErr('');$(id).click()};
+$('camBtn').addEventListener('click',()=>pick('file'));$('camBtn2').addEventListener('click',()=>pick('file'));
+const loadImg=f=>new Promise((ok,no)=>{const img=new Image();const u=URL.createObjectURL(f);img.onload=()=>{URL.revokeObjectURL(u);ok(img)};img.onerror=()=>{URL.revokeObjectURL(u);no({code:'image_decode'})};img.src=u});
+const freeCv=c=>{if(c){c.width=c.height=0}};
+const toJpeg=async f=>{try{const img=await loadImg(f);const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(b=>{freeCv(c);ok(b||f)},'image/jpeg',.88))}catch(e){return f}};
+const photoURL=async f=>{try{const img=await loadImg(f);const k=Math.min(1,1300/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.7);freeCv(c);return u}catch(e){return null}};
+/* image prep for OCR: grayscale, ~1900px wide, contrast stretch, Otsu threshold */
+const prep=async f=>{const img=await loadImg(f);let W=img.width,H=img.height;const k=Math.min(2.2,1900/W,3000/H);W=Math.round(W*k);H=Math.round(H*k);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,W,H);
+  const d=x.getImageData(0,0,W,H),p=d.data,n=W*H,g=new Uint8ClampedArray(n);let lo=255,hi=0;
+  for(let i=0;i<n;i++){const v=(p[i*4]*299+p[i*4+1]*587+p[i*4+2]*114)/1000;g[i]=v;if(v<lo)lo=v;if(v>hi)hi=v}
+  const sc=255/Math.max(1,hi-lo);const hist=new Array(256).fill(0);for(let i=0;i<n;i++){g[i]=(g[i]-lo)*sc;hist[g[i]]++}
+  let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sB=0,wB=0,best=0,th=128;
+  for(let t=0;t<256;t++){wB+=hist[t];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=t*hist[t];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>best){best=v;th=t}}
+  for(let i=0;i<n;i++){const v=g[i]>th?255:0;p[i*4]=p[i*4+1]=p[i*4+2]=v;p[i*4+3]=255}
+  x.putImageData(d,0,0);return c};
+const otsuOf=(g)=>{const hist=new Array(256).fill(0);for(let i=0;i<g.length;i++)hist[Math.max(0,Math.min(255,g[i]|0))]++;const n=g.length;let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];
+  let sB=0,wB=0,best=0,th=128;for(let t=0;t<256;t++){wB+=hist[t];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=t*hist[t];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>best){best=v;th=t}}return th};
+const boxBlur=(g,w,h,r,passes=3)=>{let a=g,b=new Float32Array(w*h);for(let p=0;p<passes;p++){
+  for(let y=0;y<h;y++){let s=0,c=0;for(let x=-r;x<w;x++){if(x+r<w){s+=a[y*w+x+r];c++}if(x-r-1>=0){s-=a[y*w+x-r-1];c--}if(x>=0)b[y*w+x]=s/c}}
+  for(let x=0;x<w;x++){let s=0,c=0;for(let y=-r;y<h;y++){if(y+r<h){s+=b[(y+r)*w+x];c++}if(y-r-1>=0){s-=b[(y-r-1)*w+x];c--}if(y>=0)a[y*w+x]=s/c}}}return a};
+/* main treatment: find the paper, crop it, even out shadows, stretch contrast, black and white */
+const prepCI=async f=>{const img=await loadImg(f);const W0=img.width,H0=img.height;
+  const sw=200,sh=Math.max(1,Math.round(H0*sw/W0));const s=document.createElement('canvas');s.width=sw;s.height=sh;const sx=s.getContext('2d',{willReadFrequently:true});sx.drawImage(img,0,0,sw,sh);
+  const sd=sx.getImageData(0,0,sw,sh).data;freeCv(s);let sg=new Float32Array(sw*sh);for(let i=0;i<sw*sh;i++)sg[i]=(sd[i*4]*299+sd[i*4+1]*587+sd[i*4+2]*114)/1000;
+  sg=boxBlur(sg,sw,sh,2);const st=otsuOf(sg);const rf=new Float32Array(sh),cf=new Float32Array(sw);
+  for(let y=0;y<sh;y++)for(let x=0;x<sw;x++)if(sg[y*sw+x]>st){rf[y]++;cf[x]++}
+  let r0=-1,r1=-1,c0=-1,c1=-1;for(let y=0;y<sh;y++)if(rf[y]/sw>.35){if(r0<0)r0=y;r1=y}for(let x=0;x<sw;x++)if(cf[x]/sh>.35){if(c0<0)c0=x;c1=x}
+  const k=W0/sw;let x0=0,y0=0,x1=W0,y1=H0;if(r1-r0>10&&c1-c0>10){x0=Math.max(0,c0*k-10);y0=Math.max(0,r0*k-10);x1=Math.min(W0,(c1+1)*k+10);y1=Math.min(H0,(r1+1)*k+10)}
+  const cw=x1-x0,ch=y1-y0,kc=Math.min(1900/cw,4000/ch),W=Math.max(1,Math.round(cw*kc)),H=Math.max(1,Math.round(ch*kc));
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,x0,y0,cw,ch,0,0,W,H);
+  const d=x.getImageData(0,0,W,H),p=d.data,n=W*H,g=new Float32Array(n);for(let i=0;i<n;i++)g[i]=(p[i*4]*299+p[i*4+1]*587+p[i*4+2]*114)/1000;
+  const hist=new Array(256).fill(0);for(let i=0;i<n;i++)hist[g[i]|0]++;let acc=0,lo=0,hi=255;for(let i=0;i<256;i++){acc+=hist[i];if(acc<n*.01)lo=i;if(acc<n*.99)hi=i}
+  const sc=255/Math.max(1,hi-lo);for(let i=0;i<n;i++)g[i]=Math.max(0,Math.min(255,(g[i]-lo)*sc));
+  const bw=Math.max(2,Math.round(W/8)),bh=Math.max(2,Math.round(H/8));let bg=new Float32Array(bw*bh);
+  for(let yy=0;yy<bh;yy++)for(let xx=0;xx<bw;xx++){let s2=0,c2=0;for(let dy=0;dy<8;dy++)for(let dx=0;dx<8;dx++){const X=xx*8+dx,Y=yy*8+dy;if(X<W&&Y<H){s2+=g[Y*W+X];c2++}}bg[yy*bw+xx]=c2?s2/c2:255}
+  bg=boxBlur(bg,bw,bh,4);
+  for(let yy=0;yy<H;yy++){const fy=Math.min(bh-1.001,Math.max(0,yy/8-.5)),y_=fy|0,ty=fy-y_;for(let xx=0;xx<W;xx++){const fx=Math.min(bw-1.001,Math.max(0,xx/8-.5)),x_=fx|0,tx=fx-x_;
+    const b=(bg[y_*bw+x_]*(1-tx)+bg[y_*bw+x_+1]*tx)*(1-ty)+(bg[(y_+1)*bw+x_]*(1-tx)+bg[(y_+1)*bw+x_+1]*tx)*ty;const i=yy*W+xx;g[i]=Math.max(0,Math.min(255,g[i]/Math.max(b,1)*235))}}
+  const th=otsuOf(g);for(let i=0;i<n;i++){const v=g[i]>th?255:0;p[i*4]=p[i*4+1]=p[i*4+2]=v;p[i*4+3]=255}
+  x.putImageData(d,0,0);return {c,crop:[x0/W0,y0/H0,x1/W0,y1/H0]}};
+/* second treatment: adaptive threshold, better with shadows and curved paper */
+const prepAdaptive=async f=>{const img=await loadImg(f);let W=img.width,H=img.height;const k=Math.min(2.2,1900/W,3000/H);W=Math.round(W*k);H=Math.round(H*k);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,0,0,W,H);
+  const d=x.getImageData(0,0,W,H),p=d.data,g=new Float32Array(W*H);for(let i=0;i<W*H;i++)g[i]=(p[i*4]*299+p[i*4+1]*587+p[i*4+2]*114)/1000;
+  const I=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let row=0;for(let xx=0;xx<W;xx++){row+=g[y*W+xx];I[(y+1)*(W+1)+xx+1]=I[y*(W+1)+xx+1]+row}}
+  const r=Math.max(15,Math.floor(W/40)),kk=0.12;
+  for(let y=0;y<H;y++){const y0=Math.max(0,y-r),y1=Math.min(H,y+r+1);for(let xx=0;xx<W;xx++){const x0=Math.max(0,xx-r),x1=Math.min(W,xx+r+1);
+    const s=I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0];const v=g[y*W+xx]>s/((y1-y0)*(x1-x0))*(1-kk)?255:0;const o=(y*W+xx)*4;p[o]=p[o+1]=p[o+2]=v;p[o+3]=255}}
+  x.putImageData(d,0,0);return {c,crop:[0,0,1,1]}};
+let tessP=null,tessW=null;
+const TV='5.1.1',TC='5.1.1';
+const loadTess=()=>tessP||(tessP=new Promise((ok,no)=>{if(window.Tesseract)return ok();const s=document.createElement('script');
+  s.src=`https://cdn.jsdelivr.net/npm/tesseract.js@${TV}/dist/tesseract.min.js`;s.onload=()=>ok();s.onerror=()=>{tessP=null;no({code:'ocr_load'})};document.head.appendChild(s)}));
+/* lines of text with their position on the photo (0..1) */
+function linesFrom(d,W,H){
+  const nb=b=>b&&isFinite(b.x0)?[b.x0/W,b.y0/H,b.x1/W,b.y1/H]:null;let ls=[];
+  if(Array.isArray(d.lines)&&d.lines.length)ls=d.lines.map(l=>({text:l.text,box:nb(l.bbox)}));
+  else if(Array.isArray(d.blocks))d.blocks.forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>ls.push({text:l.text,box:nb(l.bbox)}))));
+  if(!ls.length&&typeof d.tsv==='string'){const m=new Map();d.tsv.split('\n').forEach(row=>{const c=row.split('\t');if(c[0]!=='5'||!c[11]||!c[11].trim())return;
+    const k=c[2]+'_'+c[3]+'_'+c[4];const x=+c[6],y=+c[7],w=+c[8],h=+c[9];const o=m.get(k)||{t:[],b:[x,y,x+w,y+h]};o.t.push(c[11]);
+    o.b=[Math.min(o.b[0],x),Math.min(o.b[1],y),Math.max(o.b[2],x+w),Math.max(o.b[3],y+h)];m.set(k,o)});
+    ls=[...m.values()].map(o=>({text:o.t.join(' '),box:[o.b[0]/W,o.b[1]/H,o.b[2]/W,o.b[3]/H]}))}
+  if(!ls.length&&d.text)ls=String(d.text).split('\n').map(t=>({text:t,box:null}));
+  return ls.map(l=>({text:String(l.text||'').trim(),box:l.box})).filter(l=>l.text);
+}
+async function ocrLines(f,prepFn=prepCI){
+  setP('Preparando a leitura no aparelho…');await loadTess();
+  if(!tessW){tessW=await Tesseract.createWorker('por',1,{workerPath:`https://cdn.jsdelivr.net/npm/tesseract.js@${TV}/dist/worker.min.js`,corePath:`https://cdn.jsdelivr.net/npm/tesseract.js-core@${TC}`,
+    langPath:new URL('por.wasm?f=',location.href).href,gzip:false,cacheMethod:'none',
+    logger:m=>{if(m.status==='recognizing text')setP(`Lendo a nota no aparelho… ${Math.round(m.progress*100)}%`)}});
+    await tessW.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'})}
+  setP('Lendo a nota no aparelho…');const P=await prepFn(f);const c=P.c||P,cr=P.crop||[0,0,1,1];
+  const cW=c.width,cH=c.height;let r;try{r=await tessW.recognize(c,{},{text:true,blocks:true,tsv:true})}finally{freeCv(c)}
+  return linesFrom(r.data||{},cW,cH).map(l=>({text:l.text,box:l.box?[cr[0]+l.box[0]*(cr[2]-cr[0]),cr[1]+l.box[1]*(cr[3]-cr[1]),cr[0]+l.box[2]*(cr[2]-cr[0]),cr[1]+l.box[3]*(cr[3]-cr[1])]:null}));
+}
+function parseReceipt(input){
+  const MONEY=/\d{1,3}(?:\.\d{3})*,\d{2}(?!\d)|\d+,\d{2}(?!\d)/g;
+  const toN=s=>parseFloat(s.replace(/\./g,'').replace(',','.'));
+  const SKIP=/total|servi[cç]o|taxa|gorjeta|desconto|troco|pagamento|cart[aã]o|cr[eé]dito|d[eé]bito|\bpix\b|dinheiro|cnpj|cpf|chave|data:|\bhora\b|^\W*mesa\b|\bmesa\s*[:#n]|atendente|gar[cç]om|qtd|descri|valor|v\.?\s*un|acr[eé]scimo|tributos|imposto|lei\s|ie:|im:|nfc|\bsat\b|extrato|cupom|consumidor|obrigad|pessoas?\s*[:=]|n[º°o]\.?\s*(?:de\s+)?pessoas|por\s+pessoa|m[eé]dia\s*(?:p\/|por)|volte|saldo|\bcaixa\s*[:#\d]|operador|documento|emiss/i;
+  const src=Array.isArray(input)?input:String(input).split(/\r?\n/).map(t=>({text:t}));
+  const lines=src.map(o=>({t:String(o.text||'').replace(/(\d)[,.]\s+(\d{2})\b/g,'$1,$2').replace(/\s+/g,' ').trim(),box:o.box||null})).filter(o=>o.t);
+  const uni=(a,b)=>!a?b:!b?a:[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])];
+  const out={estabelecimento:null,itens:[],taxa_servico_pct:null,couvert_total:null,total_nota:null,subtotal:null};
+  const nice=s=>{s=s.replace(/[^\p{L}\p{N}\s.,/%+-]/gu,' ').replace(/\s+/g,' ').trim().replace(/[\s.,/-]+$/,'');
+    if(s===s.toUpperCase())s=s.toLowerCase();
+    return s.charAt(0).toUpperCase()+s.slice(1)};
+  const namePart=s=>{s=s.replace(/R\$|\bx\b|=/gi,' ').replace(/^[\s\d.,|:;'"`´^~°ºª*+_-]+/,'');
+    s=s.replace(/^(?:(?:\S{1,3}|\d+)\s+)+(?=\p{L}{3,})/u,'');s=s.replace(/^\d{2,}\s+/,'').replace(/\s\d$/,'');
+    let t=s.trim().split(/\s+/);while(t.length>1&&(/[^\p{L}]/u.test(t[0].replace(/[.,]$/,''))||t[0].length<=2)&&!/^\d+$/.test(t[0])===true)t.shift();
+    while(t.length>1&&(t[t.length-1].replace(/[^\p{L}\p{N}]/gu,'').length<=2)&&!/^\d/.test(t[t.length-1]))t.pop();return t.join(' ')};
+  const letters=s=>(s.match(/\p{L}/gu)||[]).length;
+  for(const o of lines.slice(0,5)){const l=o.t;if(/restaurante|\bbar\b|boteco|pizzaria|churrascaria|lanchonete|cantina|bistr[oô]|grill|caf[eé]\b|padaria|choperia|cervejaria|sushi|hamburgueria|galeto|botequim|quiosque/i.test(l)&&letters(l)>=5){out.estabelecimento=nice(l.replace(/^[^\p{L}]+/u,''));break}}
+  const amb=[];let pending=null,seen=false,foot=false;out.orfaos=[];const orphan=()=>{if(pending&&seen&&!foot)out.orfaos.push(pending);pending=null};
+  const push=(name,q,total,ambig,box,ok,named)=>{if(ambig)amb.push(out.itens.length);out.itens.push({nome:nice(name)||'Item',qtd:q||1,valor_total:Math.round(total*100)/100,box,ok:!!ok,named:!!named})};
+  for(const o of lines){const l=o.t;
+    const m=l.match(MONEY)||[];const last=m.length?toN(m[m.length-1]):null;
+    if(/^\W*(?:valor\s+)?total\b/i.test(l)&&/servi[cç]o|taxa/i.test(l)){if(last!=null){if(/s\/|\bsem\b/i.test(l))out.subtotal=last;else if(out.total_nota==null)out.total_nota=last}orphan();foot=true;continue}
+    if(/servi[cç]o|gorjeta|taxa/i.test(l)&&!/rolha/i.test(l)){const p=l.match(/(\d{1,2}(?:[.,]\d{1,2})?)\s*%/);if(p)out.taxa_servico_pct=parseFloat(p[1].replace(',','.'));orphan();foot=true;continue}
+    if(/couvert/i.test(l)){if(last!=null)out.couvert_total=last;pending=null;continue}
+    if(/desconto/i.test(l)&&(!/total/i.test(l)||/total\s+(?:de\s+)?descontos?/i.test(l))){if(last>0)out.desconto=Math.max(out.desconto||0,last);pending=null;continue}
+    if(/sub\s*-?\s*total|tot\.?\s*consumo|total\s*consumo|consumo/i.test(l)){if(last!=null)out.subtotal=last;orphan();foot=true;continue}
+    if(/total/i.test(l)){if(last!=null&&out.total_nota==null)out.total_nota=last;orphan();foot=true;continue}
+    if(out.total_nota!=null&&seen){pending=null;continue}/* depois do total vêm pagamento e troco, não itens */
+    if(SKIP.test(/rolha/i.test(l)?l.replace(/servi[cç]o|taxa/gi,''):l)){pending=null;continue}
+    if(!m.length){const n=namePart(l);if(letters(n)>=4&&!/\d{5,}/.test(l)){orphan();pending={name:n,box:o.box}}continue}
+    let q=1;
+    let xq=l.match(/[x×%*]\s*([\d|Il]{1,3})(?:[.,](\d{1,3}))?\s*(?==|\s+[\d.,]*\d,\d{2}(?!\d))/i);
+    /* "2 UN X 12,00": o número depois do X é o preço unitário e a quantidade vem antes */
+    let qcut=-1;if(xq&&xq[2]&&xq[2].length===2&&!l.slice(0,xq.index).match(MONEY)){const qb=l.slice(0,xq.index).match(/(\d+)(?:[.,](\d{1,3}))?\s*(?:un|und|kg)?\s*$/i);xq=null;if(qb){qcut=qb.index;if(!qb[2]||/^0+$/.test(qb[2]))q=+qb[1]||1}}
+    if(xq){const intq=xq[1].replace(/[|Il]/g,'1');if(!xq[2]||/^0+$/.test(xq[2]))q=+intq||1}
+    let total;
+    const eq=l.lastIndexOf('=');
+    if(eq>=0){const after=l.slice(eq).match(MONEY);total=after?toN(after[after.length-1]):last}
+    else total=last;
+    let ok=false;
+    if(xq){const qd=parseFloat(xq[1].replace(/[|Il]/g,'1')+'.'+(xq[2]||'0'));const ux=l.slice(0,l.search(/[x×%*]\s*[\d|Il]/i)).match(MONEY);
+      if(ux){const u=toN(ux[ux.length-1]);
+        if(Math.abs(u*qd-total)<=0.011)ok=true;
+        else{/* one misread digit in the unit price? then the total is confirmed */
+          const us=ux[ux.length-1],C={'0':'689','1':'7','3':'8','5':'6','6':'580','7':'1','8':'3609','9':'80'};
+          for(let i=0;i<us.length&&!ok;i++){for(const c of (C[us[i]]||'')){const v=toN(us.slice(0,i)+c+us.slice(i+1));if(Math.abs(v*qd-total)<=0.011){ok=true;break}}}
+          if(!ok){/* or a misread digit in the total: trust unit × qty */const ts=(l.slice(eq).match(MONEY)||[''])[0];
+            for(let i=0;i<ts.length&&!ok;i++){for(const c of (C[ts[i]]||'')){const v=toN(ts.slice(0,i)+c+ts.slice(i+1));if(Math.abs(u*qd-v)<=0.011){total=v;ok=true;break}}}}}
+        const k=total/u;if(u>0&&Math.abs(k-Math.round(k))<0.02&&Math.round(k)>=1)q=Math.round(k);else if(xq[2]&&!/^0+$/.test(xq[2]))q=1}}
+
+    const first=l.search(MONEY);let name=namePart(l.slice(0,first));
+    /* product words printed after the price on the same line (tilted photos) */
+    const extra=l.slice(first).split(/\s+/).filter(w=>/^\p{L}{4,}$/u.test(w)&&!/^(total|valor|unit|qtde?)$/i.test(w));if(extra.length&&letters(name)>=3)name+=' '+extra.join(' ');
+    const qm=l.slice(0,first).match(/^\s*(?:\d{3,}\s+)?(\d{1,2})\s*(?:x|un|und)\b\s*/i);
+    if(qm&&eq<0){q=+qm[1];name=namePart(l.slice(0,first).slice(qm[0].length))}
+    if(qcut>=0)name=namePart(l.slice(0,qcut));
+    /* colunas "ITEM QTD UNIT TOTAL": inteiro antes de dois preços, só se qtd × unitário = total */
+    else if(!xq&&eq<0&&m.length===2&&q===1){const qi=l.slice(0,first).match(/\s(\d{1,3})\s*$/),u=toN(m[0]);if(qi&&+qi[1]>=1&&Math.abs(u*+qi[1]-total)<=0.011){q=+qi[1];name=namePart(l.slice(0,qi.index))}}
+    let box=o.box;
+    let named=true;if(letters(name)<4){if(pending){name=pending.name;box=uni(box,pending.box)}else{name='Item sem nome';named=false}}
+    pending=null;seen=true;
+    if(eq<0&&m.length>=2&&q>1){const u=toN(m[m.length-2]);if(Math.abs(u*q-total)>0.02&&Math.abs(u-total)<0.02)total=u*q}
+    if(!xq&&m.length>=2){const u=toN(m[m.length-2]);if(Math.abs(u*q-total)<=0.011||Math.abs(u-total)<=0.011&&q===1)ok=true}
+    push(name,q,total,eq<0&&m.length===1&&q>1,box,ok,named);
+  }
+  if(amb.length&&out.subtotal){const sum=a=>a.reduce((s,x)=>s+x.valor_total,0);
+    const alt=out.itens.map((x,i)=>amb.includes(i)?{...x,valor_total:Math.round(x.valor_total*x.qtd*100)/100}:x);
+    if(Math.abs(sum(alt)-out.subtotal)<Math.abs(sum(out.itens)-out.subtotal))out.itens=alt}
+  return out;
+}
+
+/* combine two readings of the same photo: per item position, keep the most trustworthy version */
+function mergeReads(A,B){
+  const score=o=>(o.ok?4:0)+(o.named?2:0)+(/^[\p{L}]/u.test(o.nome)?1:0)-(o.nome.match(/\b\S{1,2}\b/gu)||[]).length*.3;
+  const out={...A,itens:[],orfaos:(A.orfaos&&A.orfaos.length?A.orfaos:B.orfaos)||[]};for(const k of ['estabelecimento','taxa_servico_pct','couvert_total','total_nota','subtotal'])if(out[k]==null&&B[k]!=null)out[k]=B[k];
+  const cy=o=>o.box?(o.box[1]+o.box[3])/2:null;const used=new Set();
+  const near=(a,b)=>a.box&&b.box&&Math.abs(cy(a)-cy(b))<Math.max(.012,((a.box[3]-a.box[1])+(b.box[3]-b.box[1]))/4);
+  A.itens.forEach(a=>{const j=B.itens.findIndex((b,i)=>!used.has(i)&&(near(a,b)||(!a.box&&Math.abs(a.valor_total-b.valor_total)<.011)));
+    if(j<0){out.itens.push(a);return}used.add(j);const b=B.itens[j];
+    let best=score(b)>score(a)?b:a;const other=best===a?b:a;
+    if(!best.named&&other.named)best={...best,nome:other.nome,named:true};
+    if(best.box&&other.box)best={...best,box:best.box};
+    best={...best,alt:other.valor_total};out.itens.push(best)});
+  B.itens.forEach((b,i)=>{if(!used.has(i))out.itens.push(b)});
+  out.itens.sort((x,y)=>(cy(x)??0)-(cy(y)??0));
+  return out;
+}
+const nice2=s=>{s=String(s).replace(/[^\p{L}\p{N}\s.,/%+-]/gu,' ').replace(/\s+/g,' ').trim();if(s===s.toUpperCase())s=s.toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
+/* make the items agree with the printed subtotal when one alternative reading explains the gap */
+function reconcile(r){
+  const sum=()=>r.itens.reduce((s,x)=>s+x.valor_total,0);
+  const ref=r.subtotal||(r.total_nota&&r.taxa_servico_pct!=null?r.total_nota/(1+r.taxa_servico_pct/100)+(r.desconto||0):null);
+  if(ref){let d=ref-sum();
+    if(Math.abs(d)>0.011){const k=r.itens.findIndex(x=>x.alt!=null&&Math.abs((x.alt-x.valor_total)-d)<=0.011);if(k>=0){r.itens[k]={...r.itens[k],valor_total:r.itens[k].alt,ok:true}}}
+    d=ref-sum();
+    if(Math.abs(d)>0.011){/* one misread digit in an unconfirmed item explains the gap? */
+      const C={'0':'689','1':'7','3':'8','5':'6','6':'580','7':'1','8':'3609','9':'80'};const sol=[];
+      r.itens.forEach((x,k)=>{if(x.ok)return;const t=x.valor_total.toFixed(2);for(let i=0;i<t.length;i++)for(const c of (C[t[i]]||'')){const v=parseFloat(t.slice(0,i)+c+t.slice(i+1));if(Math.abs((v-x.valor_total)-d)<=0.011)sol.push([k,v])}});
+      if(sol.length===1){const [k,v]=sol[0];r.itens[k]={...r.itens[k],valor_total:v,ok:true,fixed:true}}}
+    d=ref-sum();
+    if(d>0.5&&r.orfaos&&r.orfaos.length===1){const o=r.orfaos[0];r.itens.push({nome:nice2(o.name),qtd:1,valor_total:Math.round(d*100)/100,box:o.box,ok:true,named:true,inferred:true});
+      const cy=x=>x.box?(x.box[1]+x.box[3])/2:0;r.itens.sort((a,b)=>cy(a)-cy(b));d=ref-sum()}
+    r.diff=Math.round(d*100)/100}
+  r.itens.forEach(x=>x.suspeito=!x.ok&&Math.abs(r.diff||0)>0.011);
+  return r;
+}
+async function viaClaude(f){
+  const blob=await toJpeg(f);
+  const prompt=`A imagem é a foto de uma conta/cupom fiscal de restaurante brasileiro. Extraia os itens consumidos.
+Responda somente com um objeto JSON, neste formato:
+{"estabelecimento":"Restaurante X","itens":[{"nome":"Suco de laranja","qtd":2,"valor_total":22.00}],"taxa_servico_pct":10,"couvert_total":null,"total_nota":224.29}
+Regras: valor_total é o total da linha (qtd × unitário), em reais, com ponto decimal. Não inclua como item: subtotal, total, serviço/10%/gorjeta, couvert, desconto, troco ou formas de pagamento. taxa_servico_pct é o percentual da taxa de serviço (null se não houver). total_nota é o valor final a pagar. Nomes curtos e legíveis, sem abreviações em maiúsculas (ex.: "Pudim de leite condensado"). Mantenha a ordem em que os itens aparecem na nota.`;
+  setP('Lendo a nota com o Claude…');
+  return await sample.json(prompt,{images:[blob],modelTier:'default',cache:false});
+}
+/* ---------- PaddleOCR PP-OCRv5 (latin) on the phone: main reader ---------- */
+let ppP=null;
+const fileURL=n=>new URL(n,location.href).href;
+const loadPP=()=>ppP||(ppP=(async()=>{
+  if(!window.ort)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=fileURL('ort.wasm.min.js');s.onload=()=>ok();s.onerror=()=>no({code:'pp_load'});document.head.appendChild(s)});
+  ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=fileURL('./');
+  const get=async n=>{const r=await fetch(fileURL(n));if(!r.ok)throw {code:'pp_load'};return new Uint8Array(await r.arrayBuffer())};
+  const [db,rb,dt]=await Promise.all([get('pp-det.wasm'),get('pp-rec.wasm'),fetch(fileURL('pp-dict.txt')).then(r=>{if(!r.ok)throw {code:'pp_load'};return r.text()})]);
+  const opt={executionProviders:['wasm'],graphOptimizationLevel:'all'};
+  const det=await ort.InferenceSession.create(db,opt),rec=await ort.InferenceSession.create(rb,opt);
+  const chars=dt.replace(/\r/g,'').split('\n');while(chars.length&&chars[0]==='')chars.shift();if(chars.length&&chars[chars.length-1]==='')chars.pop();chars.push(' ');
+  return {det,rec,chars};
+})().catch(e=>{ppP=null;throw e}));
+async function ppDetect(P,img){
+  const W=img.width,H=img.height,r=Math.min(1,1600/Math.max(W,H));
+  const w=Math.max(32,Math.round(W*r/32)*32),h=Math.max(32,Math.round(H*r/32)*32),n=w*h;
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data,t=new Float32Array(3*n);freeCv(c);
+  for(let i=0;i<n;i++){const R=d[i*4]/255,G=d[i*4+1]/255,B=d[i*4+2]/255;t[i]=(B-.485)/.229;t[n+i]=(G-.456)/.224;t[2*n+i]=(R-.406)/.225}
+  const o=await P.det.run({[P.det.inputNames[0]]:new ort.Tensor('float32',t,[1,3,h,w])});const prob=o[P.det.outputNames[0]].data;
+  const lab=new Int32Array(n),st=new Int32Array(n),boxes=[];let nl=0;const TH=.3;
+  for(let i=0;i<n;i++){if(prob[i]<=TH||lab[i])continue;nl++;let sp=0;st[sp++]=i;lab[i]=nl;let x0=w,y0=h,x1=0,y1=0,sum=0,cnt=0;
+    while(sp){const k=st[--sp],yy=(k/w)|0,xx=k-yy*w;sum+=prob[k];cnt++;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy;
+      if(xx>0&&!lab[k-1]&&prob[k-1]>TH){lab[k-1]=nl;st[sp++]=k-1}if(xx<w-1&&!lab[k+1]&&prob[k+1]>TH){lab[k+1]=nl;st[sp++]=k+1}
+      if(yy>0&&!lab[k-w]&&prob[k-w]>TH){lab[k-w]=nl;st[sp++]=k-w}if(yy<h-1&&!lab[k+w]&&prob[k+w]>TH){lab[k+w]=nl;st[sp++]=k+w}}
+    const bw=x1-x0+1,bh=y1-y0+1;if(bw<3||bh<3||sum/cnt<.5)continue;const dd=bh*bw*1.6/(2*(bh+bw));
+    boxes.push([Math.max(0,(x0-dd)/w*W),Math.max(0,(y0-dd)/h*H),Math.min(W,(x1+1+dd)/w*W),Math.min(H,(y1+1+dd)/h*H)])}
+  return boxes;
+}
+async function ppRecognize(P,img,boxes){
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});const out=[];
+  for(let b=0;b<boxes.length;b++){const [x0,y0,x1,y1]=boxes[b].map(Math.round),bw=x1-x0,bh=y1-y0;if(bw<4||bh<4)continue;
+    const hh=48,ww=Math.max(16,Math.min(2400,Math.round(bw*hh/bh)));cv.width=ww;cv.height=hh;cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(img,x0,y0,bw,bh,0,0,ww,hh);
+    const d=cx.getImageData(0,0,ww,hh).data,n=ww*hh,t=new Float32Array(3*n);
+    for(let i=0;i<n;i++){t[i]=d[i*4+2]/127.5-1;t[n+i]=d[i*4+1]/127.5-1;t[2*n+i]=d[i*4]/127.5-1}
+    const o=await P.rec.run({[P.rec.inputNames[0]]:new ort.Tensor('float32',t,[1,3,hh,ww])});const y=o[P.rec.outputNames[0]],T=y.dims[1],C=y.dims[2],v=y.data;
+    let s='',prev=-1;for(let k=0;k<T;k++){let bi=0,bv=-1e9;for(let j=0;j<C;j++){const q=v[k*C+j];if(q>bv){bv=q;bi=j}}if(bi!==prev&&bi!==0)s+=P.chars[bi-1]??'';prev=bi}
+    out.push({text:s,box:boxes[b]});if(b%4===0)setP(`Lendo a nota… ${Math.round(40+55*b/boxes.length)}%`)}
+  freeCv(cv);return out;
+}
+function ppGroup(words,W,H){
+  words=[...words].sort((a,b)=>(a.box[1]+a.box[3])-(b.box[1]+b.box[3]));const L=[];
+  for(const w of words){const hg=w.box[3]-w.box[1];const best=L.find(l=>Math.min(l.box[3],w.box[3])-Math.max(l.box[1],w.box[1])>.5*Math.min(hg,l.box[3]-l.box[1]));
+    if(best){best.items.push(w);const b=best.box;best.box=[Math.min(b[0],w.box[0]),Math.min(b[1],w.box[1]),Math.max(b[2],w.box[2]),Math.max(b[3],w.box[3])]}else L.push({items:[w],box:[...w.box]})}
+  return L.sort((a,b)=>(a.box[1]+a.box[3])-(b.box[1]+b.box[3])).map(l=>({text:l.items.sort((a,b)=>a.box[0]-b.box[0]).map(i=>i.text).filter(Boolean).join(' '),box:[l.box[0]/W,l.box[1]/H,l.box[2]/W,l.box[3]/H]}));
+}
+async function ppLines(f){setP('Preparando o leitor de notas…');const P=await loadPP();const img=await loadImg(f);setP('Lendo a nota… 20%');
+  const boxes=await ppDetect(P,img);setP('Lendo a nota… 40%');return ppGroup(await ppRecognize(P,img,boxes),img.width,img.height)}
+/* on-device reading: PaddleOCR first; if the sums don't close, a second opinion from the backup reader and line-by-line voting */
+async function readOnDevice(f){
+  const C=o=>JSON.parse(JSON.stringify(o));const good=r=>(r.subtotal||r.total_nota)&&Math.abs(r.diff||0)<=0.011&&r.itens.length;
+  let PA=null,rP=null;
+  try{PA=parseReceipt(await ppLines(f));rP=reconcile(C(PA));if(good(rP))return rP}catch(e){PA=null}
+  try{setP(PA?'Conferindo a leitura…':'Lendo a nota no aparelho…');const A=parseReceipt(await ocrLines(f));
+    if(!PA){const rA=reconcile(C(A));if(good(rA))return rA;let B;try{setP('Conferindo a leitura…');B=parseReceipt(await ocrLines(f,prepAdaptive))}catch(e){return rA}return reconcile(mergeReads(A,B))}
+    const M=reconcile(mergeReads(C(PA),A));return Math.abs(M.diff||0)<Math.abs(rP.diff||0)-0.005?M:rP;
+  }catch(e){if(rP)return rP;throw e}
+}
+/* after Claude reads the bill, find where each item sits on the photo */
+async function locate(f,tok){
+  try{const ls=await ocrLines(f);if(tok!==scanToken)return;const p=parseReceipt(ls);const used=new Set();
+    const words=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>=4);
+    const groups=new Map();S.items.forEach(i=>{if(!i.line)return;(groups.get(i.line)||groups.set(i.line,[]).get(i.line)).push(i)});
+    groups.forEach(us=>{const tot=us.reduce((s,u)=>s+u.price,0);let k=p.itens.findIndex((o,j)=>!used.has(j)&&o.box&&Math.abs(o.valor_total-tot)<0.015);
+      if(k<0){const w=new Set(words(us[0].name));k=p.itens.findIndex((o,j)=>!used.has(j)&&o.box&&words(o.nome).some(x=>w.has(x)))}
+      if(k>=0){used.add(k);us.forEach(u=>u.box=p.itens[k].box)}});
+  }catch(e){}
+  if(tok===scanToken){S.locating=false;render()}
+}
+const FALLBACK=new Set(['images_unavailable','not_granted','sampling_disabled','session_expired','not_declared','capability_disabled','capability_removed','rate_limited','upstream_error','refused','empty_completion','invalid_json']);
+function applyReading(d,photo,how){
+    const list=d&&Array.isArray(d.itens)?d.itens:[];if(!list.length)throw {code:'empty_list'};
+    const prev=snap();const items=[];
+    list.forEach(x=>{const name=String(x.nome||'Item').slice(0,60);const q=Math.round(Number(x.qtd)||1);const t=Number(x.valor_total)||0;const line=nid();
+      const box=Array.isArray(x.box)&&x.box.length===4&&x.box.every(v=>isFinite(v))?x.box.map(v=>Math.max(0,Math.min(1,v))):null;
+      const sus=!!x.suspeito;if(q>1&&q<=12){const tc=Math.round(t*100),uc=Math.floor(tc/q);for(let i=0;i<q;i++)items.push({id:nid(),name,price:(uc+(i<tc-uc*q?1:0))/100,line,box,sus})}else items.push({id:nid(),name:q>1?`${q}x ${name}`:name,price:t,line,box,sus})});
+    if(S.example){S.people=[{id:'a',name:'Eu',c:COLORS[0]}];S.active='a'}
+    S.example=false;S.items=items;S.marks={};S.editing=false;S.photo=photo;
+    S.place=d.estabelecimento?String(d.estabelecimento).slice(0,40):'Conta da mesa';
+    S.noteTotal=Number(d.total_nota)>0?Number(d.total_nota):0;
+    const fp=d.taxa_servico_pct;if(fp!==null&&fp!==undefined&&Number.isFinite(Number(fp))&&fp>=0&&fp<=30)S.fee=Number(fp);
+    S.covTotal=Number(d.couvert_total)>0?Number(d.couvert_total):0;S.cov=0;S.disc=Number(d.desconto)>0?Number(d.desconto):0;
+    S.view=photo?'photo':'list';S.locating=!!(photo&&how==='claude');
+    return {items,prev};
+}
+const onPick=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  busy=true;render();scrollTo({top:0,behavior:'smooth'});let how='claude';const tok=++scanToken;
+  try{
+    const photo=await photoURL(f);
+    let d=null;
+    if(sample&&imgOK!==false){try{d=await viaClaude(f)}catch(err){if(err&&err.code==='images_unavailable')imgOK=false;if(!FALLBACK.has(err&&err.code))throw err;d=null}}
+    if(!d||!Array.isArray(d.itens)||!d.itens.length){how='ocr';d=await readOnDevice(f)}
+    if(tok!==scanToken)return;
+    const {items,prev}=applyReading(d,photo,how);
+    busy=false;render();toast(`${items.length} itens lidos`,prev);
+    if(S.locating)locate(f,tok);
+  }catch(err){busy=false;render();
+    const code=err&&err.code?String(err.code):'erro';
+    showErr((code==='empty_list'?'Não encontrei itens nessa foto. Enquadre só a nota, reta e bem iluminada, e tente de novo.':
+      code==='ocr_load'?'Não consegui carregar o leitor de notas. Verifique a internet e tente de novo, ou use “Digitar”.':
+      code==='image_decode'?'Não consegui abrir essa foto. Tire um print dela e envie o print.':
+      code==='image_rejected'?'Esse formato de foto não foi aceito. Tire um print dela e envie o print.':
+      'Não consegui ler a nota. Tente de novo ou use “Digitar”.')+` (código: ${code})`)}
+};
+$('file').addEventListener('change',onPick);
+
+/* ---------- offline: o service worker guarda o app e o leitor de notas no aparelho ---------- */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!(window.claude&&typeof window.claude.use==='function')){
+  const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(reg=>{
+      if(!standalone)return;
+      /* instalado na tela de início: pede para o aparelho não apagar os dados e já deixa o leitor baixado */
+      if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+      setTimeout(()=>{if(reg.active)reg.active.postMessage('warm')},4000);
+    }).catch(()=>{});
+  });
+}
+
+render();
+}
+</script>
+</body>
+</html>
