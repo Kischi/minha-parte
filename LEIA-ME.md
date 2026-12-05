@@ -57,6 +57,7 @@ O `sw.js` (service worker) guarda o app no aparelho na primeira visita. Depois d
 |---|---|
 | `index.html` | O app inteiro (telas, visual e lógica), em HTML, CSS e JavaScript |
 | `manifest.webmanifest`, `icon-*.png` | Nome e ícone quando instalado na tela inicial |
+| `icon.svg` | Desenho original do ícone; os PNGs são gerados a partir dele (não é publicado) |
 | `sw.js` | Service worker: faz o app abrir sem internet e guarda o leitor de notas no aparelho |
 | `firebase.json`, `.firebaserc` | Configuração do Firebase Hosting (não são publicados) |
 | `ort.wasm.min.js`, `ort-wasm-simd-threaded.mjs`, `ort-wasm-simd-threaded.wasm` | ONNX Runtime Web: o motor que roda o leitor de notas no navegador |

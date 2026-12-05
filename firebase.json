@@ -9,6 +9,7 @@
       "**/node_modules/**",
       "LEIA-ME.md",
       "README.md",
+      "icon.svg",
       "firebase-debug.log"
     ],
     "headers": [
