@@ -4,7 +4,7 @@ App para dividir a conta do restaurante: fotografe a nota, cada um marca o que c
 
 Roda inteiro no navegador do celular: não tem servidor, não precisa de conta e a foto da nota não sai do aparelho.
 
-No ar em https://minhaparte.andrek.me (Firebase Hosting, projeto `minha-parte-0101`). Código em https://github.com/Kischi/minha-parte.
+No ar em https://minhaparte.iasmim.dev (Firebase Hosting, projeto `minha-parte-0101`). Código em https://github.com/Kischi/minha-parte.
 
 ## Como colocar no ar (grátis)
 
