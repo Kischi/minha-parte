@@ -5,6 +5,7 @@
       "firebase.json",
       ".firebaserc",
       "**/.*",
+      "**/.*/**",
       "**/node_modules/**",
       "LEIA-ME.md",
       "README.md",
